@@ -1,0 +1,41 @@
+# Guía de Despliegue Reproducible (`docs/despliegue.md`)
+
+**Versión Objetivo:** `v1.0.0-rc1`  
+**Entorno Objetivo de Referencia:** Entorno académico/local controlado (Windows PowerShell / Linux Bash) con PHP >= 8.4, Composer 2, Node.js 22+, MySQL 8 / MariaDB (puerto `3306`).
+
+---
+
+## 1. Variables Públicas vs. Secretos
+* **Plantilla versionada sin secretos:** [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) define las claves públicas esperadas (`APP_NAME`, `APP_TIMEZONE=America/Santiago`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`).
+* **Archivo local `.env` (excluido de Git):** Debe crearse localmente durante el despliegue; **nunca debe subirse al repositorio**.
+* **Secretos sensibles:** `APP_KEY` (generada con `php artisan key:generate`) y `DB_PASSWORD` se inyectan exclusivamente en `.env` o en las variables del entorno anfitrión.
+* **Modo seguro para demostración:** Configurar `APP_DEBUG=false` en `.env` antes de exponer la demostración para evitar divulgar trazas internas o variables de configuración.
+
+---
+
+## 2. Procedimiento Reproducible desde Cero
+
+| Paso | Acción / Comando Exacto | Resultado Esperado | Señal de Comprobación |
+| :---: | :--- | :--- | :--- |
+| **1** | Clonar repositorio y fijar versión:<br>`git clone https://github.com/Leonel-Ayala/GestiSoft.git`<br>`cd GestiSoft && git checkout v1.0.0-rc1` | Código fuente alineado exactamente con la versión candidata. | `git describe --tags` muestra `v1.0.0-rc1` |
+| **2** | Entrar a la app e instalar dependencias PHP:<br>`cd gestisoft-app`<br>`composer install --no-interaction --prefer-dist` | Carpeta `vendor/` instalada con versiones fijadas por `composer.lock`. | Salida sin errores de Composer |
+| **3** | Instalar dependencias frontend y compilar bundle:<br>`npm install --legacy-peer-deps`<br>`npm run build` | Bundle React + Chart.js compilado en `public/build/`. | Existe `public/build/manifest.json` |
+| **4** | Configurar entorno local:<br>PowerShell: `copy .env.example .env`<br>Linux/macOS: `cp .env.example .env`<br>Editar `DB_DATABASE=gestisoft`, `DB_USERNAME`, `DB_PASSWORD`, `APP_TIMEZONE=America/Santiago` y `APP_DEBUG=false`. | Archivo `.env` válido apuntando a base de datos vacía creada previamente en MySQL. | `php artisan key:generate` genera `APP_KEY` |
+| **5** | Ejecutar migraciones y poblar datasets ficticios:<br>`php artisan migrate --seed` | Esquema completo creado y 4 comercios temáticos sembrados (incluyendo historial de ventas para `Completos Hugo` y `PokéStore`, y 0 ventas en `Heladería Dulce Crema`). | `php artisan migrate:status` todo en `Ran` |
+| **6** | Ejecutar suite completa de pruebas:<br>`php artisan test --group=regresion`<br>`php artisan test` | Regresión (24 pruebas) y suite completa (87 pruebas) pasan sin errores. | Salida `PASS` al 100% |
+| **7** | Levantar servidor HTTP local:<br>`php artisan serve` | Aplicación escuchando en `http://127.0.0.1:8000`. | `GET http://127.0.0.1:8000/up` responde `HTTP 200` |
+| **8** | Prueba de humo funcional en navegador:<br>Iniciar sesión en `http://127.0.0.1:8000/login` como `hugo@gmail.com` / `admin1234` y luego como `helados@gestisoft.cl` / `admin1234`. | `hugo@gmail.com` visualiza gráficos de `PBI-05` (`AC-10`); `helados@gestisoft.cl` visualiza `"No hay datos suficientes"` (`AC-11`). | Captura y verificación visual sin errores en consola |
+
+---
+
+## 3. Credenciales Ficticias de Demostración (Datasets Simulados)
+
+| Rol | Comercio | Correo Electrónico | Contraseña | Propósito en Pruebas / Demo |
+| :--- | :--- | :--- | :--- | :--- |
+| **Administrador** | Completos Hugo | `hugo@gmail.com` | `admin1234` | Demo principal de Dashboard `PBI-05` con >3 meses de historial y alertas de stock (`HUG-002` agotado, `HUG-007` crítico). |
+| **Cajero** | Completos Hugo | `lb@gestisoft.cl` | `cajero1234` | Operación de mostrador POS, apertura de caja y arqueo ciego en `Completos Hugo`. |
+| **Administrador** | PokéStore TCG & Coleccionables | `pokemon@gestisoft.cl` | `admin1234` | Segundo comercio con historial analítico independiente (validación Multi-Tenant y Pareto ABC). |
+| **Cajero** | PokéStore TCG & Coleccionables | `brock.cajero@gestisoft.cl` | `cajero1234` | Cajero de prueba aislado en `PokéStore`. |
+| **Administrador** | Heladería Dulce Crema | `helados@gestisoft.cl` | `admin1234` | Demostración de Estado Vacío (`AC-11`: `"No hay datos suficientes"`). |
+| **Administrador** | Boutique Urbana | `ropa@gestisoft.cl` | `admin1234` | Catálogo listo para pruebas limpias desde cero. |
+| **Cajero** | Boutique Urbana | `cajero@gestisoft.cl` | `cajero1234` | Cajero estándar en `Boutique Urbana`. |

@@ -543,4 +543,36 @@ class CajaTurnoSecurityTest extends TestCase
             ->where('metrics.total_ventas_general', 35000)
         );
     }
+
+    public function test_cajero_no_puede_ver_resumen_de_su_propio_turno_abierto_por_arqueo_ciego()
+    {
+        $negocio = Negocio::create(['name' => 'Ferretería Arqueo Ciego']);
+        $cajero = User::factory()->create([
+            'negocio_id' => $negocio->id,
+            'role' => 'cajero',
+        ]);
+
+        $turno = TurnoCaja::create([
+            'negocio_id' => $negocio->id,
+            'user_id' => $cajero->id,
+            'monto_inicial' => 25000,
+            'monto_ventas_efectivo' => 15000,
+            'total_esperado' => 40000,
+            'estado' => 'abierto',
+            'fecha_apertura' => now(),
+        ]);
+
+        $this->actingAs($cajero);
+
+        // DEF-21: Mientras está abierto, el resumen y /caja/estado no filtran el efectivo esperado
+        $this->getJson("/caja/resumen/{$turno->id}")->assertStatus(403);
+        $estado = $this->getJson('/caja/estado');
+        $estado->assertStatus(200);
+        $estado->assertJsonMissingPath('turno.ventas_efectivo');
+        $estado->assertJsonMissingPath('turno.total_esperado');
+
+        // Al cerrar el turno, el cajero ya puede ver el resumen oficial de cierre
+        $this->post('/caja/cerrar', ['monto_declarado' => 40000])->assertRedirect(route('pos.index'));
+        $this->getJson("/caja/resumen/{$turno->id}")->assertStatus(200);
+    }
 }

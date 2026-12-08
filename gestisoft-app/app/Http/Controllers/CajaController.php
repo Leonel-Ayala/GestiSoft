@@ -28,18 +28,27 @@ class CajaController extends Controller
             ]);
         }
 
+        $esCajero = Auth::user()->role === 'cajero';
+
+        $turnoData = [
+            'id' => $turno->id,
+            'monto_inicial' => $turno->monto_inicial,
+            'fecha_apertura' => $turno->fecha_apertura->format('H:i d/m/Y'),
+            'ventas_debito' => $turno->monto_ventas_debito,
+            'ventas_credito' => $turno->monto_ventas_credito,
+            'ventas_tarjeta' => $turno->monto_ventas_tarjeta,
+            'ventas_transferencia' => $turno->monto_ventas_transferencia,
+        ];
+
+        // DEF-21 / ADR-04: En arqueo ciego, el cajero no debe conocer el efectivo esperado antes de cerrar el turno
+        if (!$esCajero) {
+            $turnoData['ventas_efectivo'] = $turno->monto_ventas_efectivo;
+            $turnoData['total_esperado'] = $turno->total_esperado;
+        }
+
         return response()->json([
             'abierto' => true,
-            'turno' => [
-                'id' => $turno->id,
-                'monto_inicial' => $turno->monto_inicial,
-                'fecha_apertura' => $turno->fecha_apertura->format('H:i d/m/Y'),
-                'ventas_efectivo' => $turno->monto_ventas_efectivo,
-                'ventas_debito' => $turno->monto_ventas_debito,
-                'ventas_credito' => $turno->monto_ventas_credito,
-                'ventas_tarjeta' => $turno->monto_ventas_tarjeta,
-                'ventas_transferencia' => $turno->monto_ventas_transferencia,
-            ],
+            'turno' => $turnoData,
         ]);
     }
 
@@ -210,8 +219,9 @@ class CajaController extends Controller
 
         $turnos = $query->paginate(15)->withQueryString();
 
-        // Lista de cajeros que han operado cajas para alimentar el filtro
-        $cajeros = User::whereHas('turnosCaja')
+        // Lista de cajeros del negocio actual que han operado cajas para alimentar el filtro (defensa en profundidad multi-tenant)
+        $cajeros = User::where('negocio_id', Auth::user()->negocio_id)
+            ->whereHas('turnosCaja')
             ->select('id', 'name')
             ->orderBy('name')
             ->get();
@@ -399,6 +409,11 @@ class CajaController extends Controller
 
         if (Auth::user()->role === 'cajero' && $turno->user_id !== Auth::id()) {
             abort(403, 'No tiene permiso para consultar el resumen de turnos de otros usuarios.');
+        }
+
+        // DEF-21 / ADR-04: Impedir que el cajero consulte el efectivo esperado antes de cerrar su turno
+        if (Auth::user()->role === 'cajero' && $turno->estado === 'abierto') {
+            abort(403, 'Por política de arqueo ciego, el resumen detallado solo está disponible una vez cerrado el turno.');
         }
 
         return response()->json([

@@ -1,41 +1,44 @@
-# GestiSoft - Sistema SaaS de Punto de Venta (POS) e Inventario
+# GestiSoft - Sistema SaaS de Punto de Venta (POS), Inventario y Analítica Comercial
 
-GestiSoft es una plataforma SaaS (*Software as a Service*) multi-inquilino (*multi-tenant*) diseñada para agilizar la operación comercial de PYMEs y comercios del sector retail. Su objetivo principal es centralizar la gestión de inventario, controlar los roles de acceso, asegurar la cuadratura financiera de cajas y acelerar el proceso de ventas en mostrador mediante una interfaz reactiva operable 100% por teclado.
-
----
-
-## Versión Candidata Oficial (Semana 14)
-
-* **Etiqueta (Tag):** [`v0.2.0-rc3`](https://github.com/Leonel-Ayala/GestiSoft/releases/tag/v0.2.0-rc3)
-* **Pre-release en GitHub:** [Release v0.2.0-rc3](https://github.com/Leonel-Ayala/GestiSoft/releases/tag/v0.2.0-rc3)
-* **Comando para clonar y posicionarse en la versión candidata evaluada:**
-  ```bash
-  git clone https://github.com/Leonel-Ayala/GestiSoft.git
-  cd GestiSoft
-  git checkout v0.2.0-rc3
-  ```
-* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions con dos pasos independientes: suite de regresión del Incremento 1 y suite completa (ambos 100% verdes).
+GestiSoft es una plataforma SaaS (*Software as a Service*) multi-inquilino (*multi-tenant*) diseñada para agilizar la operación comercial de PYMEs y comercios del sector retail. Centraliza la gestión de inventario con Kardex inmutable, controla los roles de acceso, asegura la cuadratura financiera de cajas mediante arqueo ciego, acelera las ventas en mostrador con una interfaz operable 100% por teclado y entrega analítica ejecutiva accionable para decisiones de compra.
 
 ---
 
-## Características del Sistema (Incremento Funcional 1 y 2 - PBI-01, PBI-02, PBI-03, PBI-04)
+## Versión Candidata Oficial de Liberación (Semanas 16–17)
 
-* **Aislamiento Multi-Tenant Estricto:** Arquitectura segura (*Single-Database*) mediante *Global Scopes* en Eloquent (Trait `HasNegocio`) que garantiza que los datos, usuarios, inventarios, turnos y ventas de cada comercio estén estrictamente aislados y privados.
-* **Gestión de Empleados y Roles (RBAC - PBI-04):** Separación estricta de perfiles (`Administrador` y `Cajero`). Los cajeros operan exclusivamente la terminal de venta (POS) y sus turnos de caja, siendo bloqueados con código `HTTP 403 Forbidden` o redirigidos si intentan acceder a inventarios o administración de usuarios.
-* **Control de Inventario y Kardex Inmutable (PBI-01):** CRUD para el registro de SKUs, precios y existencias con auditoría transaccional de movimientos de stock. Los ajustes manuales requieren motivo obligatorio y el borrado de productos mediante *Soft Deletes* preserva permanentemente el historial de Kardex.
-* **Punto de Venta (POS) con Integridad en Servidor (PBI-02):** Interfaz reactiva operada mediante atajos de teclado (`[F4]` buscar producto, `[F8]` cobrar, `[Esc]` cancelar), cálculo automático de IVA (19%) y cálculo de vuelto en efectivo. **Todos los precios, subtotales, impuestos y vueltos se calculan y validan estrictamente en el servidor**, bloqueando cualquier intento de manipulación desde el cliente.
-* **Control de Arqueo y Cierre de Caja Ciego (PBI-03):** Apertura de turno con fondo inicial, soporte multicanal de pagos (Efectivo, Débito, Crédito, Transferencia), cierre con declaración a ciegas de efectivo, cálculo de descuadre (sobrante/faltante), panel de auditoría gerencial con desglose de boletas y acta oficial imprimible en PDF con constancia de firma.
-* **Suite de Pruebas Automatizadas y CI:** Batería de 64 pruebas de integración y seguridad con PHPUnit (`MultiTenantSecurityTest`, `InventoryTest`, `POSTest`, `RoleSecurityTest`, `TurnoCajaTest`, `CajaTurnoSecurityTest`) con ejecución continua en GitHub Actions.
+* **Etiqueta Candidata (RC):** `v1.0.0-rc1` (sucesora de [`v0.2.0-rc3`](https://github.com/Leonel-Ayala/GestiSoft/releases/tag/v0.2.0-rc3))
+* **Notas de Versión:** [`NOTAS-VERSION.md`](NOTAS-VERSION.md)
+* **Paquete de Liberación, Operación y Transferencia:**
+  * [`docs/guia-semana16.md`](docs/guia-semana16.md) — Guía completa de liberación y transferencia (Semanas 16–17)
+  * [`docs/despliegue.md`](docs/despliegue.md) — Despliegue reproducible desde cero
+  * [`docs/manual-usuario.md`](docs/manual-usuario.md) — Manual de usuario (POS, Caja, Inventario, Usuarios y Dashboard)
+  * [`docs/manual-operacion.md`](docs/manual-operacion.md) y [`docs/recuperacion.md`](docs/recuperacion.md) — Salud (`/up`), logs, respaldo y recuperación
+  * [`docs/arquitectura.md`](docs/arquitectura.md) — Arquitectura vigente, invariantes y ADRs `01`–`07`
+  * [`evidencias/reporte-calidad-latencia.md`](evidencias/reporte-calidad-latencia.md) — Pruebas automatizadas y mediciones de latencia
+  * [`evidencias/lista-transferencia.md`](evidencias/lista-transferencia.md) — Lista de verificación de transferencia externa (`TRF-01`–`TRF-05`)
+  * [`USO-IA.md`](USO-IA.md) — Declaración de uso y verificación humana de IA
+* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests) y suite completa (`87` tests / `504` aserciones).
+
+---
+
+## Características del Sistema (PBI-01 a PBI-05 Completados)
+
+* **Aislamiento Multi-Tenant Estricto:** Arquitectura segura (*Single-Database*) mediante *Global Scopes* en Eloquent (Trait `HasNegocio`) y filtrado explícito por `negocio_id` en agregaciones analíticas, garantizando privacidad absoluta entre comercios.
+* **Control de Inventario y Kardex Inmutable (PBI-01):** CRUD de SKUs, precios y existencias con auditoría transaccional de movimientos. Los ajustes manuales exigen motivo obligatorio y el borrado mediante *Soft Deletes* preserva permanentemente el Kardex.
+* **Punto de Venta (POS) por Teclado con Integridad en Servidor (PBI-02):** Operación ágil (`F2` abrir caja, `F4` buscar SKU, `Enter` agregar, `F8` cobrar, `F9` cerrar caja, `Esc` cancelar), cálculo automático de IVA (19%) y vuelto en efectivo. **Precios, subtotales, impuestos y vueltos se calculan y validan exclusivamente en el servidor** (`ADR-03`).
+* **Control de Arqueo y Cierre de Caja Ciego (PBI-03):** Apertura con fondo inicial, soporte multicanal (`Efectivo`, `Débito`, `Crédito`, `Transferencia`), cierre a ciegas sin exposición de saldo esperado (`ADR-04` / `DEF-21`), cálculo de descuadre inmutable, auditoría por boletas y acta oficial imprimible.
+* **Gestión de Empleados y Roles (RBAC - PBI-04):** Separación estricta de perfiles (`Administrador` y `Cajero`) bajo mínimo privilegio (`ADR-06`). Los cajeros operan exclusivamente `/pos` y `/caja/*`, recibiendo `HTTP 403` o redirección ante módulos administrativos.
+* **Dashboard Estadístico y Analítica Comercial (PBI-05):** Panel gerencial con `Chart.js` (`RF-12`, `RF-13`, `AC-10`, `AC-11`): KPIs con variación porcentual, evolución diaria + media móvil de 7 días, Top 5 productos (por unidades o ingresos), mix de medios de pago, análisis ABC (Pareto 80/15/5) con pronóstico de reposición a 15 días, combos frecuentes en boleta, horarios punta y estado vacío controlado (`"No hay datos suficientes"`).
 
 ---
 
 ## Pila Tecnológica
 
-* **Backend:** Laravel 13 (PHP 8.3+)
-* **Frontend:** React 18 integrado de forma monolítica mediante Inertia.js
+* **Backend:** Laravel 13 (PHP >= 8.4)
+* **Frontend:** React 18 integrado con Inertia.js + `Chart.js` (`react-chartjs-2`)
 * **Estilos y Diseño:** Tailwind CSS
-* **Base de Datos:** MySQL / MariaDB (InnoDB) para desarrollo/producción; SQLite en memoria para tests
-* **Empaquetador:** Vite
+* **Base de Datos:** MySQL / MariaDB (InnoDB) para desarrollo/demostración; SQLite `:memory:` para pruebas automatizadas
+* **Empaquetador:** Vite 8
 * **Integración Continua:** GitHub Actions (`.github/workflows/tests.yml`)
 
 ---
@@ -46,124 +49,86 @@ GestiSoft es una plataforma SaaS (*Software as a Service*) multi-inquilino (*mul
 GestiSoft/
 ├── .github/workflows/  # Pipeline de Integración Continua (CI)
 ├── bitacoras/          # Registros individuales de trabajo del equipo por semana
-├── docs/               # Guías semanales, acuerdos de equipo, referencias y manuales
-│   └── assets/         # Recursos visuales y logos del proyecto (branding)
+├── docs/               # Guías semanales, manuales operativos, arquitectura y ADRs
+├── evidencias/           # Reportes de calidad, latencia y lista de transferencia
 ├── gestisoft-app/      # Código fuente de la aplicación web (Laravel + React)
-├── investigacion/      # Descubrimiento, validación de hipótesis (H-01) y entrevistas anonimizadas
-├── producto/           # Backlog (PBIs, SPIKEs), visión, planes de incremento y trazabilidad
-│   ├── backlog/        # Definición de ítems del Product Backlog (PBI-01 a PBI-05, SPIKEs)
-│   ├── semana-3/       # Requisitos, glosario, matriz de trazabilidad y criterios de aceptación
-│   └── semana-6/       # Plan de arquitectura e incremento funcional 1
-└── riesgos/            # Matriz y registro formal de riesgos del proyecto
+├── investigacion/      # Descubrimiento, validación de hipótesis (H-01) y entrevistas
+├── producto/           # Backlog (PBIs, SPIKEs), visión, planes y trazabilidad
+├── riesgos/            # Matriz y registro formal de riesgos del proyecto (RSK-01 a RSK-20)
+├── scripts/            # Scripts reproducibles (latencias, KLM y validación de trazabilidad)
+├── USO-IA.md         # Declaración de uso y verificación de IA
+└── NOTAS-VERSION.md    # Notas de versión de v1.0.0-rc1
 ```
 
 ---
 
-## Requisitos Previos
+## Instalación y Puesta en Marcha Local (Resumen)
 
-* PHP >= 8.4 (con extensiones `pdo_mysql`, `pdo_sqlite`, `sqlite3`, `mbstring`, `xml`, `ctype`, `iconv`, `intl`, `zip`)
-* Composer
-* Node.js (v20+ / v22) & npm
-* Servidor MySQL activo (ej. Laragon, XAMPP o servicio local en puerto 3306)
-
----
-
-## Instalación y Puesta en Marcha Local
+*(Para instrucciones detalladas de entorno limpio y verificación paso a paso, consultar [`docs/despliegue.md`](docs/despliegue.md)).*
 
 1. **Clonar el repositorio y ubicarse en la versión candidata:**
    ```bash
    git clone https://github.com/Leonel-Ayala/GestiSoft.git
    cd GestiSoft
-   git checkout v0.2.0-rc3
+   git checkout v1.0.0-rc1
    cd gestisoft-app
    ```
 
-2. **Instalar dependencias del Backend:**
+2. **Instalar dependencias y compilar frontend:**
    ```bash
-   composer install
-   ```
-
-3. **Instalar dependencias del Frontend:**
-   ```bash
+   composer install --no-interaction --prefer-dist
    npm install --legacy-peer-deps
-   ```
-
-4. **Configurar variables de entorno y modo seguro:**
-   * En Linux / macOS:
-     ```bash
-     cp .env.example .env
-     ```
-   * En Windows (PowerShell / CMD):
-     ```bash
-     copy .env.example .env
-     ```
-   * **Nota de seguridad:** Para entornos de demostración y producción, configure `APP_DEBUG=false` en `.env` para prevenir la exposición de trazas de error o variables de entorno en pantalla.
-
-5. **Generar la clave de la aplicación:**
-   ```bash
-   php artisan key:generate
-   ```
-
-6. **Ejecutar migraciones y poblar datos de prueba (Seeders temáticos):**
-   ```bash
-   php artisan migrate --seed
-   ```
-   *(Carga automáticamente comercios temáticos: Ropa, Pokémon TCG, Heladería, Comida Rápida y Abarrotes con sus administradores, cajeros de prueba y catálogo inicial de productos).*
-
-7. **Compilar assets del frontend:**
-   ```bash
    npm run build
    ```
 
-8. **Ejecutar las pruebas automatizadas (Regresión y Suite Completa):**
-   * **Suite de Regresión del Incremento 1 (24 tests / 92 aserciones):**
-     ```bash
-     php artisan test --group=regresion
-     ```
-   * **Suite Completa de Integración y Seguridad (76 tests / 306 aserciones):**
-     ```bash
-     php artisan test
-     ```
+3. **Configurar entorno local:**
+   * Windows (PowerShell / CMD): `copy .env.example .env`
+   * Linux / macOS: `cp .env.example .env`
+   * Configurar `DB_DATABASE=gestisoft`, credenciales MySQL locales, `APP_TIMEZONE=America/Santiago` y `APP_DEBUG=false` en entornos de demostración.
+   * Generar clave de aplicación: `php artisan key:generate`
 
-9. **Ejecutar mediciones reproducibles de latencia (C12):**
-   Desde la raíz del repositorio (`GestiSoft/`):
+4. **Ejecutar migraciones y seeders reproducibles (`DEF-20`):**
    ```bash
+   php artisan migrate --seed
+   ```
+   *(Carga automáticamente `Completos Hugo` y `PokéStore TCG & Coleccionables` con más de 3 meses de historial de ventas hasta la fecha actual, `Boutique Urbana` y `Heladería Dulce Crema` sin ventas para probar estado vacío `AC-11`, respetando al 100% el invariante de Kardex).*
+
+5. **Ejecutar pruebas, trazabilidad y benchmark de latencias:**
+   ```bash
+   # En gestisoft-app/
+   php artisan test --group=regresion   # 24 passed (92 assertions)
+   php artisan test                     # 87 passed (504 assertions)
+
+   # Desde la raíz GestiSoft/
+   php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv
    php scripts/medir-latencia.php --n=50
    ```
-   *(Genera archivo CSV crudo y reporte estadístico en `producto/semana-14/mediciones/`).*
 
-10. **Validar matriz de trazabilidad bidireccional:**
-    ```bash
-    php scripts/validar-trazabilidad.php producto/semana-14/trazabilidad.csv
-    ```
-
-11. **Levantar los servidores locales:**
-    * En una terminal (Backend):
-      ```bash
-      php artisan serve
-      ```
-    * En otra terminal (Frontend para desarrollo con recarga en vivo):
-      ```bash
-      npm run dev
-      ```
-    * Abrir en el navegador: `http://localhost:8000`
+6. **Levantar el servidor local y verificar salud:**
+   ```bash
+   cd gestisoft-app
+   php artisan serve
+   ```
+   Abrir `http://127.0.0.1:8000` (y verificar healthcheck en `http://127.0.0.1:8000/up`).
 
 ---
 
-## Cuentas de Acceso de Prueba (Demostración)
+## Cuentas de Acceso de Prueba (Datasets Ficticios)
 
-| Rol | Correo Electrónico | Contraseña | Comercio Asociado | Alcance de Permisos |
+| Rol | Correo Electrónico | Contraseña | Comercio Asociado | Alcance en Demo |
 | :--- | :--- | :--- | :--- | :--- |
-| **Administrador** | `ropa@gestisoft.cl` | `admin1234` | Boutique Urbana | Acceso total: Dashboard, Inventario, Usuarios, Auditoría de Cajas y POS |
-| **Cajero** | `cajero@gestisoft.cl` | `cajero1234` | Boutique Urbana | Acceso restringido: Apertura, Cobro en POS y Cierre/Arqueo de Turno |
-| **Administrador** | `pokemon@gestisoft.cl` | `admin1234` | PokéStore TCG | Aislamiento multi-tenant independiente |
-| **Administrador** | `helados@gestisoft.cl` | `admin1234` | Heladería Dulce Crema | Aislamiento multi-tenant independiente |
+| **Administrador** | `hugo@gmail.com` | `admin1234` | Completos Hugo | Dashboard `PBI-05` con historial multi-mes (`AC-10`), alertas de stock y auditoría |
+| **Cajero** | `lb@gestisoft.cl` | `cajero1234` | Completos Hugo | POS por teclado y arqueo ciego en Completos Hugo |
+| **Administrador** | `pokemon@gestisoft.cl` | `admin1234` | PokéStore TCG & Coleccionables | Segundo comercio con historial analítico independiente |
+| **Administrador** | `helados@gestisoft.cl` | `admin1234` | Heladería Dulce Crema | Demostración de Estado Vacío (`AC-11`: `"No hay datos suficientes"`) |
+| **Administrador** | `ropa@gestisoft.cl` | `admin1234` | Boutique Urbana | Comercio limpio listo para pruebas desde cero |
+| **Cajero** | `cajero@gestisoft.cl` | `cajero1234` | Boutique Urbana | Cajero de prueba en Boutique Urbana |
 
 ---
 
 ## Equipo de Desarrollo
 
-* **Rodrigo Bertolini** — *Product Owner*
-* **Alan Troncoso** — *Scrum Master & QA Lead*
+* **Rodrigo Bertolini** — *Product Owner & Auditoría de Negocio*
+* **Alan Troncoso** — *Scrum Master, QA & Seguridad Lead*
 * **Luis Barrios** — *Fullstack & UI/UX Lead*
-* **Leonel Ayala** — *Fullstack & Backend/DB Lead*
+* **Leonel Ayala** — *Fullstack, Backend/DB & Release Lead*

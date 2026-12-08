@@ -87,6 +87,44 @@ if ($serverRunning) {
         $latencias['estado_caja'][] = ($t1 - $t0) / 1e6;
     }
 
+    // Medición de Dashboard Estadístico como Administrador (PBI-05)
+    $adminCookieFile = tempnam(sys_get_temp_dir(), 'gestisoft_admin_cookie_');
+    $ch = curl_init($baseUrl . '/login');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_COOKIEJAR, $adminCookieFile);
+    curl_setopt($ch, CURLOPT_COOKIEFILE, $adminCookieFile);
+    $htmlAdmin = curl_exec($ch);
+    curl_close($ch);
+    preg_match('/name="_token" value="([^"]+)"/', $htmlAdmin, $matchesAdmin);
+    $tokenAdmin = $matchesAdmin[1] ?? '';
+
+    $ch = curl_init($baseUrl . '/login');
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+        '_token' => $tokenAdmin,
+        'email' => 'hugo@gmail.com',
+        'password' => 'admin1234',
+    ]));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_COOKIEJAR, $adminCookieFile);
+    curl_setopt($ch, CURLOPT_COOKIEFILE, $adminCookieFile);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_exec($ch);
+    curl_close($ch);
+
+    $latencias['dashboard'] = [];
+    for ($i = 1; $i <= $n; $i++) {
+        $t0 = hrtime(true);
+        $ch = curl_init($baseUrl . '/dashboard');
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_COOKIEFILE, $adminCookieFile);
+        curl_exec($ch);
+        curl_close($ch);
+        $t1 = hrtime(true);
+        $latencias['dashboard'][] = ($t1 - $t0) / 1e6;
+    }
+
+    @unlink($adminCookieFile);
     @unlink($cookieFile);
     $envInfo['MODO'] = "HTTP Remoto ($baseUrl)";
 } else {
@@ -138,10 +176,18 @@ if ($serverRunning) {
     $user = \App\Models\User::where('role', 'cajero')->first()
         ?? \App\Models\User::factory()->cajero()->create();
 
+    \Illuminate\Support\Facades\Auth::login($user);
+
+    // Aislar mutaciones del benchmark en transacción para no contaminar datos de demostración
+    $dbIsSqliteMemory = config('database.default') === 'sqlite';
+    if (!$dbIsSqliteMemory) {
+        \Illuminate\Support\Facades\DB::beginTransaction();
+    }
+
     // Asegurar turno abierto para el cajero
     $turno = \App\Models\TurnoCaja::abierto()->where('user_id', $user->id)->first();
     if (!$turno) {
-        \App\Models\TurnoCaja::create([
+        $turno = \App\Models\TurnoCaja::create([
             'negocio_id' => $user->negocio_id,
             'user_id' => $user->id,
             'monto_inicial' => 50000,
@@ -154,26 +200,36 @@ if ($serverRunning) {
     // Asegurar producto con abundante stock para mediciones de checkout
     $producto = \App\Models\Product::where('negocio_id', $user->negocio_id)->where('stock', '>=', $n + 10)->first();
     if (!$producto) {
-        $producto = \App\Models\Product::create([
-            'negocio_id' => $user->negocio_id,
+        $producto = new \App\Models\Product([
             'sku' => 'LAT-BENCH-01',
             'name' => 'Tornillo de Banco 2 Pulgadas',
             'price' => 1500,
             'stock' => 10000,
         ]);
+        $producto->negocio_id = $user->negocio_id;
+        $producto->save();
     }
 
-    \Illuminate\Support\Facades\Auth::login($user);
+    // Inicializar sesión y token CSRF legítimo para que POST /pos/checkout ejecute la transacción real en Kernel
+    $session = $app->make('session')->driver();
+    $session->start();
+    $csrfToken = $session->token();
+    $session->save();
+    $sessionCookieName = config('session.cookie');
+    $sessionId = $session->getId();
+    $cookies = [$sessionCookieName => $sessionId];
 
     // 1. Medir Búsqueda de productos (/pos/search?q=...)
     $latencias['busqueda'] = [];
     for ($i = 1; $i <= $n; $i++) {
-        $req = \Illuminate\Http\Request::create('/pos/search?q=Tornillo', 'GET');
+        $req = \Illuminate\Http\Request::create('/pos/search?q=Tornillo', 'GET', [], $cookies);
         $req->setUserResolver(fn() => $user);
 
+        ob_start();
         $t0 = hrtime(true);
-        $res = $app->handleRequest($req);
+        $app->handleRequest($req);
         $t1 = hrtime(true);
+        ob_end_clean();
 
         $latencias['busqueda'][] = ($t1 - $t0) / 1e6;
     }
@@ -181,33 +237,69 @@ if ($serverRunning) {
     // 2. Medir Estado de Caja (/caja/estado)
     $latencias['estado_caja'] = [];
     for ($i = 1; $i <= $n; $i++) {
-        $req = \Illuminate\Http\Request::create('/caja/estado', 'GET');
+        $req = \Illuminate\Http\Request::create('/caja/estado', 'GET', [], $cookies);
         $req->setUserResolver(fn() => $user);
 
+        ob_start();
         $t0 = hrtime(true);
-        $res = $app->handleRequest($req);
+        $app->handleRequest($req);
         $t1 = hrtime(true);
+        ob_end_clean();
 
         $latencias['estado_caja'][] = ($t1 - $t0) / 1e6;
     }
 
-    // 3. Medir Checkout (/pos/checkout)
+    // 3. Medir Checkout (/pos/checkout) con token CSRF y sesión válidos
     $latencias['checkout'] = [];
     for ($i = 1; $i <= $n; $i++) {
         $req = \Illuminate\Http\Request::create('/pos/checkout', 'POST', [
+            '_token' => $csrfToken,
             'items' => [
                 ['product_id' => $producto->id, 'quantity' => 1]
             ],
             'payment_method' => 'Efectivo',
             'amount_received' => 2000,
-        ]);
+        ], $cookies);
+        $req->setLaravelSession($session);
         $req->setUserResolver(fn() => $user);
 
+        ob_start();
         $t0 = hrtime(true);
-        $res = $app->handleRequest($req);
+        $app->handleRequest($req);
         $t1 = hrtime(true);
+        ob_end_clean();
 
         $latencias['checkout'][] = ($t1 - $t0) / 1e6;
+    }
+
+    // 4. Medir Dashboard Estadístico (/dashboard) autenticado como Administrador (PBI-05)
+    $adminUser = \App\Models\User::where('role', 'admin')
+        ->where('negocio_id', $user->negocio_id)
+        ->first()
+        ?? \App\Models\User::where('role', 'admin')->first()
+        ?? \App\Models\User::factory()->create([
+            'negocio_id' => $user->negocio_id,
+            'role' => 'admin',
+        ]);
+
+    \Illuminate\Support\Facades\Auth::login($adminUser);
+    $latencias['dashboard'] = [];
+    for ($i = 1; $i <= $n; $i++) {
+        $req = \Illuminate\Http\Request::create('/dashboard', 'GET', [], $cookies);
+        $req->setLaravelSession($session);
+        $req->setUserResolver(fn() => $adminUser);
+
+        ob_start();
+        $t0 = hrtime(true);
+        $app->handleRequest($req);
+        $t1 = hrtime(true);
+        ob_end_clean();
+
+        $latencias['dashboard'][] = ($t1 - $t0) / 1e6;
+    }
+
+    if (!$dbIsSqliteMemory && \Illuminate\Support\Facades\DB::transactionLevel() > 0) {
+        \Illuminate\Support\Facades\DB::rollBack();
     }
 
     $envInfo['MODO'] = 'Laravel Kernel Request Dispatcher (In-Process Benchmark)';
@@ -242,11 +334,12 @@ $umbrales = [
     'busqueda' => 150.0,    // p95 <= 150 ms
     'checkout' => 500.0,    // p95 <= 500 ms
     'estado_caja' => 300.0, // p95 <= 300 ms
+    'dashboard' => 300.0,   // p95 <= 300 ms
 ];
 
 // Generar rutas de salida
 $timestamp = date('Ymd-Hi');
-$outputDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'producto' . DIRECTORY_SEPARATOR . 'semana-14' . DIRECTORY_SEPARATOR . 'mediciones';
+$outputDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'producto' . DIRECTORY_SEPARATOR . 'semana-16' . DIRECTORY_SEPARATOR . 'mediciones';
 if (!is_dir($outputDir)) {
     mkdir($outputDir, 0777, true);
 }
@@ -278,7 +371,7 @@ if (isset($envInfo['DB_CONNECTION'])) {
     $resumenText .= "  - DB Connection: " . $envInfo['DB_CONNECTION'] . "\n";
 }
 $resumenText .= "  - CPU / Núcleos: " . (getenv('NUMBER_OF_PROCESSORS') ?: 'N/A') . " hilos\n";
-$resumenText .= "  - Archivo CSV crudo: producto/semana-14/mediciones/latencias-{$timestamp}.csv\n\n";
+$resumenText .= "  - Archivo CSV crudo: producto/semana-16/mediciones/latencias-{$timestamp}.csv\n\n";
 $resumenText .= "TABLA DE RESULTADOS Y CUMPLIMIENTO DE UMBRALES (C12):\n";
 $resumenText .= sprintf("%-15s | %4s | %8s | %8s | %8s | %8s | %8s | %10s | %s\n",
     'Operación', 'n', 'Mín (ms)', 'Prom(ms)', 'p90(ms)', 'p95(ms)', 'Máx(ms)', 'Umbral p95', 'Cumplimiento');

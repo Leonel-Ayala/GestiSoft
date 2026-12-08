@@ -1,7 +1,7 @@
-# Registro de Riesgos del Proyecto (Versión 2 — Incremento 2)
+# Registro de Riesgos del Proyecto (Versión 3 — Liberación `v1.0.0-rc1`)
 
 **Producto:** GestiSoft (SaaS POS & Retail)  
-**Semana de Línea Base:** Semana 3 (Actualizado en Semanas 6, 13 y 14)  
+**Semana de Línea Base:** Semana 3 (Actualizado en Semanas 6, 13, 14 y 16)  
 **Líder de QA y Riesgos:** Alan Troncoso  
 **Archivo estructurado:** [`registro-v1.csv`](registro-v1.csv)  
 
@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Matriz Consolidada de Riesgos (RSK-01 a RSK-18)
+## 2. Matriz Consolidada de Riesgos (RSK-01 a RSK-20)
 
 | ID | Categoría | Descripción del Riesgo | Probabilidad | Impacto | Nivel | Estrategia | Acción de Mitigación / Contingencia | Responsable | Estado | Evidencia Verificable |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -40,6 +40,8 @@
 | **RSK-16** | Concurrencia de Caja | **Deadlock en doble apertura simultánea:** Peticiones concurrentes de apertura producen error 500 en MySQL. | Baja | Alto | **Medio** | Mitigar | **DEF-17**: `DB::transaction(..., 3)` con 3 reintentos automáticos y captura de `QueryException`. | Leonel Ayala | **Mitigado** | `test_no_se_puede_abrir_un_segundo_turno_si_ya_hay_uno_abierto` |
 | **RSK-17** | Validación de Negocio | **Falta de validación empírica en terreno:** No contar con métricas de satisfacción directa de dueños en sitio. | Alta | Alto | **Alto** | Aceptar | Role-playing en laboratorio basado en entrevistas y tests automatizados; piloto propuesto para el Incremento 3. | Rodrigo Bertolini | **Abierto (aceptado para esta entrega)** | `investigacion/validacion-h01.md` (Sección 7) |
 | **RSK-18** | Integridad Kardex | **Kardex incompleto por ventas sin movimiento:** Descuento de stock en checkout sin fila en `movimiento_stocks`. | Alta | Crítico | **Alto** | Mitigar | **ADR-07 / DEF-11**: Inserción atómica de `MovimientoStock` en cada venta; invariante stock = $\sum$ Kardex. | Rodrigo Bertolini | **Mitigado** | `POSTest::test_stock_coincide_con_suma_de_kardex_tras_alta_ajuste_y_venta` |
+| **RSK-19** | Rendimiento Analítico | **Latencia o incompatibilidad SQL en Dashboard (PBI-05):** Agregaciones lentas o dependientes de dialecto MySQL rompiendo CI SQLite. | Media | Medio | **Medio** | Mitigar | Agregaciones portables en `DashboardController` + benchmark reproducible de 50 muestras ($p95 = 45.46\text{ ms} \le 300\text{ ms}$). | Leonel Ayala | **Controlado** | `evidencias/reporte-calidad-latencia.md` |
+| **RSK-20** | Transferencia y Despliegue | **Fallo de despliegue limpio o conocimiento tácito:** `migrate --seed` roto en limpio (`DEF-20`) o incapacidad de tercero para operar el producto. | Alta | Alto | **Alto** | Mitigar | Eliminación de `WithoutModelEvents`, guías `despliegue.md`/`manual-operacion.md`/`recuperacion.md` y prueba cruzada `TRF-01`–`TRF-05` en S17. | Alan Troncoso | **Mitigado (pendiente TRF S17)** | `SeederReproducibilityTest.php` |
 
 ---
 

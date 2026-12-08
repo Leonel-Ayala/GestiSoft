@@ -6,6 +6,7 @@
 - **Historia de Usuario (Valor):** HU-01 - *Como cajero, quiero ingresar productos mediante SKU y calcular el vuelto automáticamente para atender velozmente en hora punta.*
 - **Evidencia y Necesidad:** Derivado de O01 (Demoras en el mostrador por navegación) → Satisface N-02 (Ingresar artículos rápidamente).
 - **Responsable de Aclarar:** Leonel Ayala
+- **Estado Actual:** **Implementado y estabilizado** (Incrementos 1 y 2; protegido en suite `--group=regresion` y `ADR-03`).
 
 ## 2. Alcance
 - **Incluye:** 

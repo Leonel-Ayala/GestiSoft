@@ -86,10 +86,10 @@ export default function Create({ auth }) {
                                         <span className="font-semibold text-gray-900">Cajero</span>
                                         <span className="text-xs text-gray-500">— Acceso exclusivo a Caja y Punto de Venta (POS)</span>
                                     </div>
-                                    <span className="text-[11px] font-medium bg-gray-200 text-gray-700 px-2 py-0.5 rounded">Fijo (ADR-06)</span>
+                                    <span className="text-[11px] font-medium bg-gray-200 text-gray-700 px-2 py-0.5 rounded">Fijo</span>
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1.5">
-                                    Por política de mínimo privilegio (ADR-06), los nuevos usuarios creados desde este panel son exclusivamente cajeros.
+                                    Por política de seguridad de mínimo privilegio, los nuevos usuarios creados desde este panel son exclusivamente cajeros.
                                 </p>
                             </div>
 
