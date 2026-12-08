@@ -24,6 +24,12 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
     const [resumenCierre, setResumenCierre] = useState(flash?.resumenCierre || null);
     const [showResumenModal, setShowResumenModal] = useState(Boolean(flash?.resumenCierre));
 
+    // Estado de Retiro Parcial de Efectivo (F7)
+    const [showRetiroModal, setShowRetiroModal] = useState(false);
+    const [montoRetiro, setMontoRetiro] = useState('');
+    const [motivoRetiro, setMotivoRetiro] = useState('');
+    const [retiroProcessing, setRetiroProcessing] = useState(false);
+
     // Sincronizar estado cuando cambian las props
     useEffect(() => {
         if (props.turnoActivo !== undefined) {
@@ -93,6 +99,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
         if (!errs) return null;
         if (errs.checkout) return errs.checkout;
         if (errs.payment_method) return errs.payment_method;
+        if (errs.retiro) return errs.retiro;
         if (errs.caja) return errs.caja;
         const itemKey = Object.keys(errs).find((k) => k.startsWith('items'));
         if (itemKey) return errs[itemKey];
@@ -112,10 +119,10 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
 
     // Mantener el focus en el input de búsqueda si los modales están cerrados
     useEffect(() => {
-        if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showResumenModal) {
+        if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showResumenModal && !showRetiroModal) {
             searchInputRef.current.focus();
         }
-    }, [showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, cart]);
+    }, [showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, cart]);
 
     // Atajos de teclado globales (Accesibilidad y ergonomía de mostrador)
     useEffect(() => {
@@ -123,28 +130,35 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
             // F2: Abrir turno de caja si está cerrada
             if (e.key === 'F2') {
                 e.preventDefault();
-                if (!turnoActivo && !showAperturaModal && !showCierreModal && !showPaymentModal) {
+                if (!turnoActivo && !showAperturaModal && !showCierreModal && !showPaymentModal && !showRetiroModal) {
                     setShowAperturaModal(true);
+                }
+            }
+            // F7: Retiro parcial de efectivo si la caja está abierta
+            if (e.key === 'F7') {
+                e.preventDefault();
+                if (turnoActivo && !showRetiroModal && !showCierreModal && !showAperturaModal && !showPaymentModal) {
+                    setShowRetiroModal(true);
                 }
             }
             // F9: Cerrar caja / Arqueo ciego si está abierta
             if (e.key === 'F9') {
                 e.preventDefault();
-                if (turnoActivo && !showCierreModal && !showAperturaModal && !showPaymentModal) {
+                if (turnoActivo && !showCierreModal && !showAperturaModal && !showPaymentModal && !showRetiroModal) {
                     setShowCierreModal(true);
                 }
             }
             // F8: Abrir modal de cobro/pago
             if (e.key === 'F8') {
                 e.preventDefault();
-                if (cart.length > 0 && turnoActivo && !showPaymentModal && !showAperturaModal && !showCierreModal) {
+                if (cart.length > 0 && turnoActivo && !showPaymentModal && !showAperturaModal && !showCierreModal && !showRetiroModal) {
                     openPaymentModal();
                 }
             }
             // F4: Enfocar buscador de SKU
             if (e.key === 'F4') {
                 e.preventDefault();
-                if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal) {
+                if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showRetiroModal) {
                     searchInputRef.current.focus();
                 }
             }
@@ -152,6 +166,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
             if (e.key === 'Escape') {
                 if (showPaymentModal) closePaymentModal();
                 if (showAperturaModal) setShowAperturaModal(false);
+                if (showRetiroModal) setShowRetiroModal(false);
                 if (showCierreModal) setShowCierreModal(false);
                 if (showResumenModal) setShowResumenModal(false);
             }
@@ -159,7 +174,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cart, showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, turnoActivo]);
+    }, [cart, showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, turnoActivo]);
 
     // Ocultar resultados de búsqueda al hacer clic fuera
     useEffect(() => {
@@ -403,7 +418,40 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
         });
     };
 
-    // Manejo de Arqueo Ciego / Cierre de Caja (PBI-03)
+    // Manejo de Retiro Parcial de Efectivo
+    const handleRetirarCaja = (e) => {
+        e.preventDefault();
+        const monto = parseInt(montoRetiro);
+        if (isNaN(monto) || monto <= 0) {
+            setErrorMsg('El monto del retiro debe ser un número entero mayor a $0.');
+            return;
+        }
+        if (!motivoRetiro || motivoRetiro.trim().length < 3) {
+            setErrorMsg('Debe indicar un motivo válido de al menos 3 caracteres.');
+            return;
+        }
+
+        setRetiroProcessing(true);
+        setErrorMsg(null);
+
+        router.post(route('caja.retirar'), {
+            monto,
+            motivo: motivoRetiro.trim(),
+            lock_version: turnoActivo?.lock_version,
+        }, {
+            onSuccess: () => {
+                setShowRetiroModal(false);
+                setMontoRetiro('');
+                setMotivoRetiro('');
+            },
+            onError: (err) => {
+                setErrorMsg(err.retiro || err.monto || err.motivo || 'No se pudo registrar el retiro.');
+            },
+            onFinish: () => setRetiroProcessing(false)
+        });
+    };
+
+    // Manejo de Arqueo Ciego / Cierre de Caja
     const handleCerrarCaja = (e) => {
         e.preventDefault();
         const monto = parseInt(montoDeclarado);
@@ -417,7 +465,8 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
 
         router.post(route('caja.cerrar'), {
             monto_declarado: monto,
-            observaciones: observacionesCierre
+            observaciones: observacionesCierre,
+            lock_version: turnoActivo?.lock_version,
         }, {
             onSuccess: () => {
                 setShowCierreModal(false);
@@ -457,20 +506,34 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                         )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                         {turnoActivo ? (
-                            <button
-                                type="button"
-                                onClick={() => setShowCierreModal(true)}
-                                className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400 font-semibold rounded-xl text-xs sm:text-sm shadow-xs transition-colors"
-                                title="Realizar arqueo ciego y cerrar caja (F9)"
-                            >
-                                <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                                <span>Cerrar Caja / Arqueo</span>
-                                <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-red-100 text-red-800 rounded font-mono font-bold">F9</kbd>
-                            </button>
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowRetiroModal(true)}
+                                    className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 font-semibold rounded-xl text-xs sm:text-sm shadow-xs transition-colors"
+                                    title="Registrar retiro parcial de efectivo (F7)"
+                                >
+                                    <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                    <span>Retiro Efectivo</span>
+                                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-900 rounded font-mono font-bold">F7</kbd>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowCierreModal(true)}
+                                    className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400 font-semibold rounded-xl text-xs sm:text-sm shadow-xs transition-colors"
+                                    title="Realizar arqueo ciego y cerrar caja (F9)"
+                                >
+                                    <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    <span>Cerrar Caja / Arqueo</span>
+                                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-red-100 text-red-800 rounded font-mono font-bold">F9</kbd>
+                                </button>
+                            </>
                         ) : (
                             <button
                                 type="button"
@@ -886,6 +949,10 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                                     <li className="flex justify-between items-center">
                                         <span>Abrir Turno de Caja:</span>
                                         <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F2</kbd>
+                                    </li>
+                                    <li className="flex justify-between items-center">
+                                        <span>Retiro Parcial de Efectivo:</span>
+                                        <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F7</kbd>
                                     </li>
                                     <li className="flex justify-between items-center">
                                         <span>Cerrar Turno / Arqueo:</span>
@@ -1304,6 +1371,14 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                                     ${(resumenCierre.ventas_transferencia || 0).toLocaleString('es-CL')}
                                 </span>
                             </div>
+                            {(resumenCierre.monto_retiros || 0) > 0 && (
+                                <div className="flex justify-between text-amber-800">
+                                    <span>Retiros Parciales de Gaveta (-):</span>
+                                    <span className="font-semibold tabular-nums">
+                                        -${resumenCierre.monto_retiros.toLocaleString('es-CL')}
+                                    </span>
+                                </div>
+                            )}
                             <div className="pt-2 border-t border-gray-200 flex justify-between font-bold text-gray-900">
                                 <span>Total Esperado en Gaveta:</span>
                                 <span className="text-base text-indigo-700 tabular-nums">
@@ -1336,6 +1411,89 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                         </div>
                     </div>
                 )}
+            </Modal>
+
+            {/* Modal de Retiro Parcial de Efectivo (F7) */}
+            <Modal show={showRetiroModal} onClose={() => setShowRetiroModal(false)} maxWidth="md">
+                <form onSubmit={handleRetirarCaja} className="p-6">
+                    <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
+                        <div className="p-2.5 bg-amber-100 text-amber-700 rounded-xl">
+                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-bold text-gray-900">Retiro Parcial de Efectivo</h2>
+                            <p className="text-xs text-gray-500">Registre salidas de dinero de gaveta (depósito o gasto menor).</p>
+                        </div>
+                    </div>
+
+                    {errorMsg && (
+                        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold" role="alert">
+                            {errorMsg}
+                        </div>
+                    )}
+
+                    <div className="mb-4">
+                        <label htmlFor="monto_retiro" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                            Monto a Retirar ($ CLP)
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                <span className="text-gray-400 font-bold">$</span>
+                            </div>
+                            <input
+                                id="monto_retiro"
+                                type="number"
+                                min="1"
+                                required
+                                className="pl-8 w-full border-gray-200 rounded-xl shadow-xs focus:border-amber-500 focus:ring-2 focus:ring-amber-500 text-xl font-bold tabular-nums"
+                                value={montoRetiro}
+                                onChange={(e) => setMontoRetiro(e.target.value)}
+                                placeholder="5000"
+                                autoFocus
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mb-5">
+                        <label htmlFor="motivo_retiro" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                            Motivo Obligatorio
+                        </label>
+                        <input
+                            id="motivo_retiro"
+                            type="text"
+                            required
+                            minLength={3}
+                            maxLength={255}
+                            className="w-full border-gray-200 rounded-xl shadow-xs focus:border-amber-500 focus:ring-2 focus:ring-amber-500 text-sm text-gray-800"
+                            value={motivoRetiro}
+                            onChange={(e) => setMotivoRetiro(e.target.value)}
+                            placeholder="Ej. Pago proveedor, retiro parcial a caja fuerte"
+                        />
+                    </div>
+
+                    <div className="flex gap-3 pt-2">
+                        <button
+                            type="button"
+                            className="w-1/3 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 font-semibold hover:bg-gray-50 transition-colors text-sm"
+                            onClick={() => setShowRetiroModal(false)}
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={retiroProcessing || !montoRetiro || !motivoRetiro.trim()}
+                            className={`w-2/3 py-2.5 rounded-xl font-bold text-white flex justify-center items-center gap-2 transition-all text-sm ${
+                                retiroProcessing || !montoRetiro || !motivoRetiro.trim()
+                                    ? 'bg-gray-300 cursor-not-allowed'
+                                    : 'bg-amber-600 hover:bg-amber-700 shadow-xs'
+                            }`}
+                        >
+                            {retiroProcessing ? 'Registrando retiro...' : 'Confirmar Retiro'}
+                        </button>
+                    </div>
+                </form>
             </Modal>
         </AuthenticatedLayout>
     );

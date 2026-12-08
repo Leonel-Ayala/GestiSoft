@@ -1,7 +1,7 @@
 # Arquitectura Vigente del Sistema (`docs/arquitectura.md`)
 
 **Producto:** GestiSoft (`v1.0.0-rc1`)  
-**Pila Tecnológica:** Laravel 13 (PHP 8.4/8.5), Inertia.js, React 18, Tailwind CSS, Chart.js 4, Vite 8, MySQL 8 / MariaDB (SQLite `:memory:` en pruebas automatizadas).
+**Pila Tecnológica:** Laravel 13 (PHP 8.4/8.5), Inertia.js, React 18, Tailwind CSS, Chart.js 4, Vite 8, MySQL 8 / MariaDB (SQLite `:memory:` en pruebas rápidas CI + job `mysql-staging` sobre `mysql:8.0`).
 
 ---
 
@@ -15,8 +15,8 @@ GestiSoft adopta un **monolito modular MVC + SPA híbrida vía Inertia.js** sobr
 ```mermaid
 flowchart TD
     subgraph UI_React ["Capa Presentación: React 18 + Inertia.js + Tailwind + Chart.js"]
-        U1["POS/Index.jsx (F2, F4, F8, F9, Esc)"]
-        U2["Caja/Index.jsx (Auditoría y Acta Imprimible)"]
+        U1["POS/Index.jsx (F2, F4, F7, F8, F9, Esc)"]
+        U2["Caja/Index.jsx (Auditoría, Retiros y Acta Imprimible)"]
         U3["Inventory/* (CRUD + Motivo Ajuste)"]
         U4["Users/* (Alta Cajero Mínimo Privilegio)"]
         U5["Dashboard.jsx (KPIs, Media Móvil, Top 5, ABC, Combos, Horarios)"]
@@ -25,8 +25,8 @@ flowchart TD
     subgraph Laravel_App ["Capa Aplicación: Laravel 13 Middleware & Controllers"]
         M1["RoleMiddleware (alias role:admin)"]
         M2["HandleInertiaRequests (5 atributos seguros)"]
-        C1["POSController (checkout atómico + ADR-03)"]
-        C2["CajaController (abrir/cerrar ciego + auditoría)"]
+        C1["POSController (checkout atómico + ADR-03 + lock_version)"]
+        C2["CajaController (abrir/retirar/cerrar ciego + HTTP 409 + auditoría)"]
         C3["ProductController (stock + Kardex atómico)"]
         C4["UserController (ADR-06 solo cajero)"]
         C5["DashboardController (PBI-05 agregaciones portables)"]
@@ -35,7 +35,7 @@ flowchart TD
     subgraph DB_Layer ["Capa Persistencia: MySQL InnoDB / Eloquent + HasNegocio"]
         D1[("negocios & users")]
         D2[("products (SoftDeletes) & movimiento_stocks")]
-        D3[("turnos_caja")]
+        D3[("turnos_caja (lock_version) & retiros_caja")]
         D4[("ventas & venta_detalles")]
     end
 
@@ -62,7 +62,7 @@ flowchart TD
 ---
 
 ## 3. Modelo de Datos y Aislamiento Multi-Tenant
-* **Entidades con Trait [`HasNegocio`](../gestisoft-app/app/Traits/HasNegocio.php):** `Product`, `Venta`, `TurnoCaja`. Aplican automáticamente `GlobalScope('negocio')` en lecturas y asignan `negocio_id` en el evento `creating`.
+* **Entidades con Trait [`HasNegocio`](../gestisoft-app/app/Traits/HasNegocio.php):** `Product`, `Venta`, `TurnoCaja`, `RetiroCaja`. Aplican automáticamente `GlobalScope('negocio')` en lecturas y asignan `negocio_id` en el evento `creating`.
 * **Entidades Hijas o de Auditoría sin `HasNegocio` directo:**
   * `VentaDetalle` (`venta_id` -> `ventas.id`): toda consulta analítica (como [`DashboardController`](../gestisoft-app/app/Http/Controllers/DashboardController.php)) realiza `JOIN ventas` filtrando explícitamente `ventas.negocio_id = auth()->user()->negocio_id`.
   * `MovimientoStock` (`product_id` -> `products.id`): protegido por `SoftDeletes` en `Product` y `restrictOnDelete()` en MySQL.
@@ -74,8 +74,9 @@ flowchart TD
 1. **Invariante de Inventario (Kardex Completo):** $\text{Product.stock} = \sum \text{MovimientoStock.diferencia}$ en toda operación (creación, ajuste manual y venta POS).
 2. **Invariante de Venta Segura (Caja Activa):** Ninguna venta se registra sin `turno_caja_id` abierto; validado con `lockForUpdate()`.
 3. **Invariante de Arqueo Ciego e Inmutabilidad:** Un cajero no conoce `ventas_efectivo` ni `total_esperado` mientras el turno está abierto (`DEF-21`); al cerrar, `monto_declarado` y `diferencia` quedan congelados (`ADR-04`).
-4. **Invariante de Cuadratura Multicanal:** `total_esperado = monto_inicial + ventas_efectivo`; canales digitales (`Débito`, `Crédito`, `Transferencia`) se concilian en acumuladores independientes.
-5. **Invariante de Confianza Cero en Precios (`ADR-03`):** Precios unitarios, neto, IVA (19%) y vuelto se calculan exclusivamente en servidor a partir del catálogo en base de datos.
+4. **Invariante de Cuadratura Multicanal y Retiros Parciales:** `total_esperado = monto_inicial + ventas_efectivo - monto_retiros`, con cada retiro registrado en `retiros_caja` (`motivo` obligatorio y rechazo sin revelar saldo esperado ante fondos insuficientes); canales digitales (`Débito`, `Crédito`, `Transferencia`) se concilian en acumuladores independientes.
+5. **Invariante de Concurrencia Optimista (`lock_version`):** `turnos_caja.lock_version` se incrementa en cada cobro en efectivo/tarjeta y cada retiro; `CajaController@retirar` y `CajaController@cerrar` validan la versión enviada por el cliente y rechazan operaciones sobre estado obsoleto con `HTTP 409 Conflict` (`DEF-14`).
+6. **Invariante de Confianza Cero en Precios (`ADR-03`):** Precios unitarios, neto, IVA (19%) y vuelto se calculan exclusivamente en servidor a partir del catálogo en base de datos.
 
 ---
 

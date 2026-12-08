@@ -13,6 +13,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
     const [incluirDetalleBoletas, setIncluirDetalleBoletas] = useState(false);
     const [turnoSeleccionado, setTurnoSeleccionado] = useState(null);
     const [transacciones, setTransacciones] = useState([]);
+    const [retiros, setRetiros] = useState([]);
     const [cargandoTransacciones, setCargandoTransacciones] = useState(false);
     const [boletaExpandida, setBoletaExpandida] = useState(null);
 
@@ -77,6 +78,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
         setCargandoTransacciones(true);
         setTurnoSeleccionado(null);
         setTransacciones([]);
+        setRetiros([]);
         setBoletaExpandida(null);
 
         try {
@@ -85,6 +87,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
             const data = await res.json();
             setTurnoSeleccionado(data.turno);
             setTransacciones(data.ventas || []);
+            setRetiros(data.retiros || []);
         } catch (error) {
             console.error('Error cargando transacciones:', error);
         } finally {
@@ -711,11 +714,17 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                     </div>
 
                                     {/* Conciliación y Arqueo Físico de Gaveta */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/40 p-4 rounded-2xl border border-indigo-100/70">
+                                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-indigo-50/40 p-4 rounded-2xl border border-indigo-100/70">
+                                        <div>
+                                            <p className="text-[11px] font-bold text-gray-500 uppercase">Retiros Parciales (-)</p>
+                                            <p className="text-lg font-black text-amber-700 mt-0.5 tabular-nums">-{formatMoney(turnoSeleccionado.monto_retiros || 0)}</p>
+                                            <p className="text-[11px] text-gray-500">{retiros.length} retiro{retiros.length === 1 ? '' : 's'} registrado{retiros.length === 1 ? '' : 's'}</p>
+                                        </div>
+
                                         <div>
                                             <p className="text-[11px] font-bold text-gray-500 uppercase">Total Esperado en Gaveta</p>
                                             <p className="text-lg font-black text-indigo-900 mt-0.5 tabular-nums">{formatMoney(turnoSeleccionado.total_esperado)}</p>
-                                            <p className="text-[11px] text-gray-500">Fondo Inicial + Ventas Efectivo</p>
+                                            <p className="text-[11px] text-gray-500">Inicial + Efectivo - Retiros</p>
                                         </div>
 
                                         <div>
@@ -755,6 +764,36 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                     {turnoSeleccionado.observaciones && (
                                         <div className="p-3.5 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs text-amber-900">
                                             <span className="font-bold">Observaciones del Cajero:</span> {turnoSeleccionado.observaciones}
+                                        </div>
+                                    )}
+
+                                    {retiros.length > 0 && (
+                                        <div>
+                                            <h4 className="text-sm font-bold text-gray-900 mb-2">
+                                                Retiros Parciales de Efectivo ({retiros.length})
+                                            </h4>
+                                            <div className="overflow-x-auto rounded-xl border border-amber-200 bg-amber-50/30">
+                                                <table className="w-full text-xs text-left">
+                                                    <thead className="bg-amber-50 text-amber-900 font-bold border-b border-amber-200">
+                                                        <tr>
+                                                            <th className="py-2 px-3">Hora</th>
+                                                            <th className="py-2 px-3">Motivo</th>
+                                                            <th className="py-2 px-3">Responsable</th>
+                                                            <th className="py-2 px-3 text-right">Monto</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-amber-100">
+                                                        {retiros.map((r) => (
+                                                            <tr key={r.id}>
+                                                                <td className="py-2 px-3 text-gray-600">{r.hora}</td>
+                                                                <td className="py-2 px-3 font-medium text-gray-900">{r.motivo}</td>
+                                                                <td className="py-2 px-3 text-gray-600">{r.usuario}</td>
+                                                                <td className="py-2 px-3 text-right font-mono font-bold text-amber-800">-{formatMoney(r.monto)}</td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     )}
 
@@ -1069,6 +1108,11 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                             <td className="py-2 px-3 text-gray-500">Cuenta corriente / Abono directo</td>
                                             <td className="py-2 px-3 text-right font-mono font-bold text-purple-700">{formatMoney(turnoSeleccionado.monto_ventas_transferencia)}</td>
                                         </tr>
+                                        <tr>
+                                            <td className="py-2 px-3 font-semibold text-amber-800">Retiros Parciales de Efectivo (-)</td>
+                                            <td className="py-2 px-3 text-gray-500">Salidas autorizadas de gaveta</td>
+                                            <td className="py-2 px-3 text-right font-mono font-bold text-amber-700">-{formatMoney(turnoSeleccionado.monto_retiros || 0)}</td>
+                                        </tr>
                                         <tr className="bg-gray-100/90 font-black text-gray-900 border-t-2 border-gray-400">
                                             <td className="py-2 px-3 uppercase text-xs" colSpan={2}>
                                                 TOTAL FACTURADO EN VENTAS DEL TURNO
@@ -1092,7 +1136,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                         <span className="text-base font-black text-gray-900 font-mono mt-0.5 block">
                                             {formatMoney(turnoSeleccionado.total_esperado)}
                                         </span>
-                                        <span className="text-[10px] text-gray-500">Fondo Inicial + Ventas Efectivo</span>
+                                        <span className="text-[10px] text-gray-500">Fondo Inicial + Efectivo - Retiros</span>
                                     </div>
                                     <div>
                                         <span className="text-gray-500 block font-semibold">Monto Físico Declarado</span>
@@ -1145,6 +1189,34 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                     Documento generado desde módulo de Auditoría GestiSoft.
                                 </span>
                             </div>
+
+                            {retiros.length > 0 && (
+                                <div className="pt-2 border-t border-gray-300">
+                                    <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                        Detalle de Retiros Parciales de Efectivo ({retiros.length})
+                                    </h3>
+                                    <table className="w-full text-[11px] border border-gray-200">
+                                        <thead className="bg-gray-100 text-gray-700 font-bold">
+                                            <tr>
+                                                <th className="py-1 px-2 text-left">Hora</th>
+                                                <th className="py-1 px-2 text-left">Motivo</th>
+                                                <th className="py-1 px-2 text-left">Responsable</th>
+                                                <th className="py-1 px-2 text-right">Monto</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {retiros.map((r) => (
+                                                <tr key={r.id}>
+                                                    <td className="py-1 px-2 text-gray-600">{r.hora}</td>
+                                                    <td className="py-1 px-2 font-medium">{r.motivo}</td>
+                                                    <td className="py-1 px-2 text-gray-600">{r.usuario}</td>
+                                                    <td className="py-1 px-2 text-right font-mono font-bold">-{formatMoney(r.monto)}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
 
                             {/* Anexo opcional de boletas (Solo si el checkbox está activo) */}
                             {incluirDetalleBoletas && transacciones.length > 0 && (

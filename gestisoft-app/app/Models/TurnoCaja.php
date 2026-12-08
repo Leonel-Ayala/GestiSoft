@@ -24,9 +24,11 @@ class TurnoCaja extends Model
         'monto_ventas_credito',
         'monto_ventas_tarjeta',
         'monto_ventas_transferencia',
+        'monto_retiros',
         'total_esperado',
         'monto_declarado',
         'diferencia',
+        'lock_version',
         'fecha_apertura',
         'fecha_cierre',
         'observaciones',
@@ -43,9 +45,11 @@ class TurnoCaja extends Model
             'monto_ventas_credito' => 'integer',
             'monto_ventas_tarjeta' => 'integer',
             'monto_ventas_transferencia' => 'integer',
+            'monto_retiros' => 'integer',
             'total_esperado' => 'integer',
             'monto_declarado' => 'integer',
             'diferencia' => 'integer',
+            'lock_version' => 'integer',
         ];
     }
 
@@ -57,6 +61,11 @@ class TurnoCaja extends Model
     public function ventas(): HasMany
     {
         return $this->hasMany(Venta::class, 'turno_caja_id');
+    }
+
+    public function retiros(): HasMany
+    {
+        return $this->hasMany(RetiroCaja::class, 'turno_caja_id');
     }
 
     /**
@@ -99,6 +108,7 @@ class TurnoCaja extends Model
             ->sum('total');
 
         $ventasTarjetaTotal = $ventasDebito + $ventasCredito + $ventasTarjetaLegacy;
+        $montoRetiros = (int) $this->retiros()->sum('monto');
 
         $this->update([
             'monto_ventas_efectivo' => $ventasEfectivo,
@@ -106,7 +116,8 @@ class TurnoCaja extends Model
             'monto_ventas_credito' => $ventasCredito,
             'monto_ventas_tarjeta' => $ventasTarjetaTotal,
             'monto_ventas_transferencia' => $ventasTransferencia,
-            'total_esperado' => $this->monto_inicial + $ventasEfectivo,
+            'monto_retiros' => $montoRetiros,
+            'total_esperado' => $this->monto_inicial + $ventasEfectivo - $montoRetiros,
         ]);
     }
 }

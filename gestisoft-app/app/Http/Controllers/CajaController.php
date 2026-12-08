@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RetiroCaja;
 use App\Models\TurnoCaja;
 use App\Models\User;
 use App\Models\Venta;
@@ -33,6 +34,8 @@ class CajaController extends Controller
         $turnoData = [
             'id' => $turno->id,
             'monto_inicial' => $turno->monto_inicial,
+            'monto_retiros' => (int) ($turno->monto_retiros ?? 0),
+            'lock_version' => (int) ($turno->lock_version ?? 1),
             'fecha_apertura' => $turno->fecha_apertura->format('H:i d/m/Y'),
             'ventas_debito' => $turno->monto_ventas_debito,
             'ventas_credito' => $turno->monto_ventas_credito,
@@ -85,7 +88,9 @@ class CajaController extends Controller
                 $turno = TurnoCaja::create([
                     'user_id' => Auth::id(),
                     'monto_inicial' => $montoInicial,
+                    'monto_retiros' => 0,
                     'total_esperado' => $montoInicial,
+                    'lock_version' => 1,
                     'estado' => 'abierto',
                     'fecha_apertura' => now(),
                 ]);
@@ -110,6 +115,87 @@ class CajaController extends Controller
     }
 
     /**
+     * Registro transaccional de retiro parcial de efectivo durante el turno (drop de seguridad / gasto menor).
+     */
+    public function retirar(Request $request)
+    {
+        $validated = $request->validate([
+            'monto' => 'required|integer|min:1',
+            'motivo' => 'required|string|min:3|max:255',
+            'lock_version' => 'nullable|integer|min:1',
+        ], [
+            'monto.required' => 'Debe ingresar el monto a retirar de la gaveta.',
+            'monto.integer' => 'El monto del retiro debe ser un número entero.',
+            'monto.min' => 'El monto del retiro debe ser mayor a $0.',
+            'motivo.required' => 'Debe indicar el motivo del retiro de efectivo.',
+            'motivo.min' => 'El motivo del retiro debe tener al menos 3 caracteres.',
+        ]);
+
+        return DB::transaction(function () use ($validated, $request) {
+            $turno = TurnoCaja::abierto()
+                ->where('user_id', Auth::id())
+                ->lockForUpdate()
+                ->first();
+
+            if (!$turno) {
+                if ($request->wantsJson()) {
+                    return response()->json(['error' => 'No hay ningún turno de caja abierto para registrar un retiro.'], 422);
+                }
+                return back()->withErrors(['retiro' => 'No hay ningún turno de caja abierto para registrar un retiro.']);
+            }
+
+            if ($request->filled('lock_version') && (int) $request->lock_version !== (int) ($turno->lock_version ?? 1)) {
+                $msg = 'El estado del turno fue modificado por otra operación reciente. Verifique e intente nuevamente.';
+                return $request->wantsJson()
+                    ? response()->json(['error' => $msg], 409)
+                    : back()->withErrors(['retiro' => $msg]);
+            }
+
+            $turno->sincronizarTotales();
+            $turno->refresh();
+
+            $montoRetiro = (int) $validated['monto'];
+            if ($montoRetiro > (int) $turno->total_esperado) {
+                // ADR-04: Nunca exponer total_esperado en el mensaje de error al cajero
+                $msg = 'Fondos en efectivo insuficientes en gaveta para realizar este retiro.';
+                return $request->wantsJson()
+                    ? response()->json(['error' => $msg], 422)
+                    : back()->withErrors(['retiro' => $msg]);
+            }
+
+            $retiro = RetiroCaja::create([
+                'turno_caja_id' => $turno->id,
+                'user_id' => Auth::id(),
+                'monto' => $montoRetiro,
+                'motivo' => trim($validated['motivo']),
+            ]);
+
+            $turno->sincronizarTotales();
+            $turno->increment('lock_version');
+            $turno->refresh();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Retiro de efectivo registrado exitosamente.',
+                    'retiro' => [
+                        'id' => $retiro->id,
+                        'monto' => $retiro->monto,
+                        'motivo' => $retiro->motivo,
+                    ],
+                    'monto_retiros' => $turno->monto_retiros,
+                    'lock_version' => $turno->lock_version,
+                ]);
+            }
+
+            return redirect()->route('pos.index')->with(
+                'success',
+                'Retiro de $' . number_format($montoRetiro, 0, ',', '.') . ' registrado exitosamente.'
+            );
+        }, 3);
+    }
+
+    /**
      * Cierre de turno mediante arqueo ciego (declaración física de efectivo).
      */
     public function cerrar(Request $request)
@@ -117,6 +203,7 @@ class CajaController extends Controller
         $validated = $request->validate([
             'monto_declarado' => 'required|integer|min:0',
             'observaciones' => 'nullable|string|max:500',
+            'lock_version' => 'nullable|integer|min:1',
         ], [
             'monto_declarado.required' => 'Debe ingresar el dinero físico total contado en gaveta.',
             'monto_declarado.integer' => 'El monto declarado debe ser un número entero.',
@@ -136,7 +223,14 @@ class CajaController extends Controller
                 return back()->withErrors(['caja' => 'No hay ningún turno de caja abierto para cerrar.']);
             }
 
-            // Sincronizar totales para asegurar que todas las ventas registradas estén consolidadas
+            if ($request->filled('lock_version') && (int) $request->lock_version !== (int) ($turno->lock_version ?? 1)) {
+                $msg = 'El turno registró nuevos movimientos antes del cierre. Verifique y confirme nuevamente.';
+                return $request->wantsJson()
+                    ? response()->json(['error' => $msg], 409)
+                    : back()->withErrors(['caja' => $msg]);
+            }
+
+            // Sincronizar totales para asegurar que todas las ventas y retiros registrados estén consolidados
             $turno->sincronizarTotales();
             $turno->refresh();
 
@@ -150,6 +244,7 @@ class CajaController extends Controller
                 'observaciones' => $validated['observaciones'] ?? null,
                 'fecha_cierre' => now(),
                 'estado' => 'cerrado',
+                'lock_version' => (int) ($turno->lock_version ?? 1) + 1,
             ]);
 
             $resumenCierre = [
@@ -160,6 +255,7 @@ class CajaController extends Controller
                 'ventas_credito' => $turno->monto_ventas_credito,
                 'ventas_tarjeta' => $turno->monto_ventas_tarjeta,
                 'ventas_transferencia' => $turno->monto_ventas_transferencia,
+                'monto_retiros' => (int) $turno->monto_retiros,
                 'total_esperado' => $totalEsperado,
                 'monto_declarado' => $montoDeclarado,
                 'diferencia' => $diferencia,
@@ -251,6 +347,7 @@ class CajaController extends Controller
         $totalRecaudadoCredito = (int) (clone $metricQuery)->sum('monto_ventas_credito');
         $totalRecaudadoTransferencia = (int) (clone $metricQuery)->sum('monto_ventas_transferencia');
         $totalRecaudadoTarjetaLegacy = (int) (clone $metricQuery)->sum('monto_ventas_tarjeta');
+        $totalRetiros = (int) (clone $metricQuery)->sum('monto_retiros');
         $totalVentasGeneral = $totalRecaudadoEfectivo + $totalRecaudadoDebito + $totalRecaudadoCredito + $totalRecaudadoTransferencia + $totalRecaudadoTarjetaLegacy;
         $totalRecaudadoDigital = $totalRecaudadoDebito + $totalRecaudadoCredito + $totalRecaudadoTransferencia;
 
@@ -282,6 +379,7 @@ class CajaController extends Controller
                 'total_credito' => $totalRecaudadoCredito,
                 'total_transferencia' => $totalRecaudadoTransferencia,
                 'total_digital' => $totalRecaudadoDigital,
+                'total_retiros' => $totalRetiros,
                 'total_ventas_general' => $totalVentasGeneral,
                 'is_filtered' => !empty($fecha) || !empty($estado) || !empty($userId) || $periodo === 'historico',
             ],
@@ -297,6 +395,11 @@ class CajaController extends Controller
 
         $ventas = Venta::where('turno_caja_id', $id)
             ->with(['detalles', 'user'])
+            ->latest('created_at')
+            ->get();
+
+        $retiros = RetiroCaja::where('turno_caja_id', $id)
+            ->with('user')
             ->latest('created_at')
             ->get();
 
@@ -329,7 +432,8 @@ class CajaController extends Controller
 
         $ventasTarjetaTotal = $ventasDebito + $ventasCredito + $ventasTarjetaLegacy;
         $totalVentasMonto = (int) $ventas->sum('total');
-        $totalEsperado = $turno->monto_inicial + $ventasEfectivo;
+        $montoRetiros = (int) $retiros->sum('monto');
+        $totalEsperado = $turno->monto_inicial + $ventasEfectivo - $montoRetiros;
 
         $negocioNombre = $turno->negocio?->name 
             ?? $turno->user?->negocio?->name 
@@ -349,6 +453,7 @@ class CajaController extends Controller
                 'monto_ventas_tarjeta' => $ventasTarjetaTotal,
                 'monto_ventas_tarjeta_legacy' => $ventasTarjetaLegacy,
                 'monto_ventas_transferencia' => $ventasTransferencia,
+                'monto_retiros' => $montoRetiros,
                 'total_ventas' => $totalVentasMonto,
                 'total_esperado' => $totalEsperado,
                 'monto_declarado' => $turno->monto_declarado,
@@ -396,6 +501,15 @@ class CajaController extends Controller
                     }),
                 ];
             }),
+            'retiros' => $retiros->map(function ($r) {
+                return [
+                    'id' => $r->id,
+                    'hora' => $r->created_at ? $r->created_at->format('H:i:s d/m/Y') : '—',
+                    'monto' => (int) $r->monto,
+                    'motivo' => $r->motivo,
+                    'usuario' => $r->user ? $r->user->name : 'N/A',
+                ];
+            }),
         ]);
     }
 
@@ -426,6 +540,7 @@ class CajaController extends Controller
             'ventas_credito' => $turno->monto_ventas_credito,
             'ventas_tarjeta' => $turno->monto_ventas_tarjeta,
             'ventas_transferencia' => $turno->monto_ventas_transferencia,
+            'monto_retiros' => (int) ($turno->monto_retiros ?? 0),
             'total_esperado' => $turno->total_esperado,
             'monto_declarado' => $turno->monto_declarado,
             'diferencia' => $turno->diferencia,

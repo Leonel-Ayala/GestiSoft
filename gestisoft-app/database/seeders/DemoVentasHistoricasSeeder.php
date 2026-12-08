@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\MovimientoStock;
 use App\Models\Negocio;
 use App\Models\Product;
+use App\Models\RetiroCaja;
 use App\Models\TurnoCaja;
 use App\Models\User;
 use App\Models\Venta;
@@ -141,6 +142,13 @@ class DemoVentasHistoricasSeeder extends Seeder
             // 4. Persistir Turnos de Caja, Ventas, Detalles y Kardex
             $totalVentasCreadas = 0;
             $descuadresAplicados = 0;
+            $retirosAplicados = 0;
+            $motivosRetiro = [
+                'Pago proveedor insumos menores',
+                'Retiro parcial a caja fuerte',
+                'Compra de cambio en efectivo',
+                'Gastos operativos menores autorizados',
+            ];
 
             foreach ($daysPlan as $dayIndex => $day) {
                 $fondoInicial = $config['fondo_inicial'];
@@ -261,7 +269,29 @@ class DemoVentasHistoricasSeeder extends Seeder
                     $totalVentasCreadas++;
                 }
 
-                $totalEsperado = $fondoInicial + $sumEfectivo;
+                $disponibleGaveta = $fondoInicial + $sumEfectivo;
+                $montoRetirosTurno = 0;
+                if ($retirosAplicados < 4 && $dayIndex > 20 && $disponibleGaveta >= 15000 && $dayIndex % 18 === 0) {
+                    $montoRetiro = 5000;
+                    $retiroTimestamp = $day['cierre']->copy()->subMinutes(45);
+                    if ($retiroTimestamp->lessThan($day['apertura'])) {
+                        $retiroTimestamp = $day['apertura']->copy()->addMinutes(10);
+                    }
+                    $retiro = new RetiroCaja();
+                    $retiro->forceFill([
+                        'negocio_id' => $negocio->id,
+                        'turno_caja_id' => $turno->id,
+                        'user_id' => $day['cajero_id'],
+                        'monto' => $montoRetiro,
+                        'motivo' => $motivosRetiro[$retirosAplicados % count($motivosRetiro)],
+                        'created_at' => $retiroTimestamp,
+                        'updated_at' => $retiroTimestamp,
+                    ])->save();
+                    $montoRetirosTurno = $montoRetiro;
+                    $retirosAplicados++;
+                }
+
+                $totalEsperado = $disponibleGaveta - $montoRetirosTurno;
                 $diferencia = 0;
                 if ($dayIndex > 5 && $dayIndex < 70 && $descuadresAplicados < 2 && mt_rand(1, 100) <= 5) {
                     $diferencia = -1000;
@@ -276,9 +306,11 @@ class DemoVentasHistoricasSeeder extends Seeder
                     'monto_ventas_credito' => $sumCredito,
                     'monto_ventas_tarjeta' => $sumDebito + $sumCredito,
                     'monto_ventas_transferencia' => $sumTransferencia,
+                    'monto_retiros' => $montoRetirosTurno,
                     'total_esperado' => $totalEsperado,
                     'monto_declarado' => $montoDeclarado,
                     'diferencia' => $diferencia,
+                    'lock_version' => 2,
                     'fecha_cierre' => $day['cierre'],
                     'observaciones' => $diferencia === 0
                         ? 'Cierre normal de jornada ' . self::SEED_TAG

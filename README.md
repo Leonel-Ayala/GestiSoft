@@ -17,16 +17,16 @@ GestiSoft es una plataforma SaaS (*Software as a Service*) multi-inquilino (*mul
   * [`evidencias/reporte-calidad-latencia.md`](evidencias/reporte-calidad-latencia.md) — Pruebas automatizadas y mediciones de latencia
   * [`evidencias/lista-transferencia.md`](evidencias/lista-transferencia.md) — Lista de verificación de transferencia externa (`TRF-01`–`TRF-05`)
   * [`USO-IA.md`](USO-IA.md) — Declaración de uso y verificación humana de IA
-* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests) y suite completa (`87` tests / `504` aserciones).
+* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests), suite completa (`95` tests / `549` aserciones) y job `mysql-staging` sobre `mysql:8.0`.
 
 ---
 
 ## Características del Sistema (PBI-01 a PBI-05 Completados)
 
 * **Aislamiento Multi-Tenant Estricto:** Arquitectura segura (*Single-Database*) mediante *Global Scopes* en Eloquent (Trait `HasNegocio`) y filtrado explícito por `negocio_id` en agregaciones analíticas, garantizando privacidad absoluta entre comercios.
-* **Control de Inventario y Kardex Inmutable (PBI-01):** CRUD de SKUs, precios y existencias con auditoría transaccional de movimientos. Los ajustes manuales exigen motivo obligatorio y el borrado mediante *Soft Deletes* preserva permanentemente el Kardex.
-* **Punto de Venta (POS) por Teclado con Integridad en Servidor (PBI-02):** Operación ágil (`F2` abrir caja, `F4` buscar SKU, `Enter` agregar, `F8` cobrar, `F9` cerrar caja, `Esc` cancelar), cálculo automático de IVA (19%) y vuelto en efectivo. **Precios, subtotales, impuestos y vueltos se calculan y validan exclusivamente en el servidor** (`ADR-03`).
-* **Control de Arqueo y Cierre de Caja Ciego (PBI-03):** Apertura con fondo inicial, soporte multicanal (`Efectivo`, `Débito`, `Crédito`, `Transferencia`), cierre a ciegas sin exposición de saldo esperado (`ADR-04` / `DEF-21`), cálculo de descuadre inmutable, auditoría por boletas y acta oficial imprimible.
+* **Control de Inventario y Kardex Inmutable (PBI-01):** CRUD de SKUs, precios y existencias con auditoría transaccional de movimientos. Los ajustes manuales exigen motivo obligatorio y el borrado mediante *Soft Deletes* + `restrictOnDelete()` en MySQL 8 preserva permanentemente el Kardex.
+* **Punto de Venta (POS) por Teclado con Integridad en Servidor (PBI-02):** Operación ágil (`F2` abrir caja, `F4` buscar SKU, `Enter` agregar, `F7` retiro parcial, `F8` cobrar, `F9` cerrar caja, `Esc` cancelar), cálculo automático de IVA (19%) y vuelto en efectivo. **Precios, subtotales, impuestos y vueltos se calculan y validan exclusivamente en el servidor** (`ADR-03`).
+* **Control de Arqueo, Retiros Parciales y Cierre de Caja Ciego (PBI-03):** Apertura con fondo inicial, **retiros parciales con motivo obligatorio (`F7`)** descontados del saldo esperado (`ADR-04`), control de concurrencia optimista (`lock_version` con respuesta `HTTP 409`), soporte multicanal (`Efectivo`, `Débito`, `Crédito`, `Transferencia`), cierre a ciegas sin exposición de saldo esperado (`DEF-21`), cálculo de descuadre inmutable, auditoría por boletas/retiros y acta oficial imprimible.
 * **Gestión de Empleados y Roles (RBAC - PBI-04):** Separación estricta de perfiles (`Administrador` y `Cajero`) bajo mínimo privilegio (`ADR-06`). Los cajeros operan exclusivamente `/pos` y `/caja/*`, recibiendo `HTTP 403` o redirección ante módulos administrativos.
 * **Dashboard Estadístico y Analítica Comercial (PBI-05):** Panel gerencial con `Chart.js` (`RF-12`, `RF-13`, `AC-10`, `AC-11`): KPIs con variación porcentual, evolución diaria + media móvil de 7 días, Top 5 productos (por unidades o ingresos), mix de medios de pago, análisis ABC (Pareto 80/15/5) con pronóstico de reposición a 15 días, combos frecuentes en boleta, horarios punta y estado vacío controlado (`"No hay datos suficientes"`).
 
@@ -97,11 +97,11 @@ GestiSoft/
    ```bash
    # En gestisoft-app/
    php artisan test --group=regresion   # 24 passed (92 assertions)
-   php artisan test                     # 87 passed (504 assertions)
+   php artisan test                     # 95 passed (549 assertions)
 
    # Desde la raíz GestiSoft/
    php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv
-   php scripts/medir-latencia.php --n=50
+   php scripts/medir-latencia.php --base=http://127.0.0.1:8000 --n=30
    ```
 
 6. **Levantar el servidor local y verificar salud:**

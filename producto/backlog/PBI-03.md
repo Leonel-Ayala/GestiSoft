@@ -7,18 +7,19 @@
 - **Evidencia y Necesidad:** Derivado del problema P01 (descuadres de dinero, temor al robo y arqueos manuales lentos) $\rightarrow$ Satisface la necesidad de negocio N-01 (auditar flujo de caja de forma íntegra y transparente).
 - **Responsable:** Leonel Ayala (Backend) y Luis Barrios (Frontend/UX)
 
-## 2. Alcance del Incremento 2
+## 2. Alcance del Incremento 2 y Estabilización en Incremento 3
 - **Incluye:**
   - Apertura de turno con fondo inicial en gaveta (`monto_inicial`).
   - Bloqueo obligatorio del POS si la caja se encuentra cerrada (`HTTP 422`).
   - Vinculación atómica y serializada de cada venta al turno activo del cajero.
+  - **Retiros parciales de efectivo durante el turno (atajo `F7`):** registro auditable en `retiros_caja` (`POST /caja/retirar`) con motivo obligatorio, actualización atómica de `turnos_caja.monto_retiros` y descuento en `total_esperado = monto_inicial + ventas_efectivo - monto_retiros`, protegiendo el arqueo ciego ante retiros excesivos (`ADR-04`).
+  - **Control de concurrencia optimista (`lock_version`):** versionado en `turnos_caja` verificado en retiros y cierres para rechazar operaciones sobre estados obsoletos con `HTTP 409 Conflict` (`DEF-14`).
   - Cierre de caja mediante **Arqueo Ciego**: el cajero declara únicamente el efectivo físico contado sin acceso visual al saldo acumulado.
   - Cálculo automático e inmutable de la diferencia o descuadre (`monto_declarado - total_esperado`) en base de datos.
-  - Auditoría administrativa con desglose por medios de pago (Efectivo, Débito, Crédito, Transferencia).
+  - Auditoría administrativa con desglose por medios de pago (Efectivo, Débito, Crédito, Transferencia) y tabla de retiros del turno.
   - Vista mensual por defecto (`periodo=mes`) y conmutador para consulta histórica completa (`periodo=historico`).
-  - Emisión de Acta de Arqueo formal imprimible adaptada para papel de mostrador (`@media print`).
+  - Emisión de Acta de Arqueo formal imprimible adaptada para papel de mostrador (`@media print`), incluyendo detalle de retiros parciales.
 - **No Incluye (Postergado a Incrementos Posteriores):**
-  - Retiros parciales de efectivo durante el turno (drops de seguridad).
   - Múltiples cajas físicas concurrentes por sucursal.
   - Conciliación bancaria automatizada con pasarelas de pago.
 
@@ -38,4 +39,4 @@
 ## 4. Priorización y Capacidad
 - **Estimación:** 8 Puntos de Historia.
 - **Historial de Priorización:** En Semana 4 fue excluido del MVP inicial por capacidad del equipo; repriorizado en la Semana 13 a raíz de la retroalimentación de la Demo 2 (OBS-18) para dotar de valor real y seguridad financiera a los comerciantes.
-- **Estado Actual:** **Implementado y estabilizado en el Incremento 2** (PR #18 y correcciones DEF-11 a DEF-19).
+- **Estado Actual:** **Implementado y completado en Incrementos 2 y 3** (PR #18, correcciones `DEF-11` a `DEF-21` y estabilización en rama `feat/PBI-03-Retiros-parciales-y-estabilizacion-inc3` verificada por `RetiroCajaAndLockTest.php`).
