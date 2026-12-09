@@ -22,9 +22,13 @@ Se reemplaza la vista en construcción de `/dashboard` por un panel analítico g
 * **Ritmo del Mostrador:** Distribución de ventas por hora del día (detección de hora punta) y por día de la semana.
 * **Manejo Estricto de Estado Vacío (`AC-11`):** Cuando no existen ventas en el periodo consultado, los gráficos se ocultan y se despliega el aviso `"No hay datos suficientes"` con acceso directo al POS.
 
-### 1.2 Correcciones de Estabilización, Seguridad y Despliegue (`DEF-20` y `DEF-21`)
-* **DEF-20 (Crítico de Despliegue):** Eliminación de `WithoutModelEvents` en [`DatabaseSeeder.php`](gestisoft-app/database/seeders/DatabaseSeeder.php) (que impedía ejecutar `php artisan migrate --seed` en instalaciones limpias al desactivar `HasNegocio`), protección contra sobreescritura de stock al re-ejecutar [`NegociosYProductosSeeder.php`](gestisoft-app/database/seeders/NegociosYProductosSeeder.php), e incorporación del seeder determinista e idempotente [`DemoVentasHistoricasSeeder.php`](gestisoft-app/database/seeders/DemoVentasHistoricasSeeder.php) con 105 días de historial hasta el día actual para `Completos Hugo` y `PokéStore TCG & Coleccionables` (respetando al 100% el invariante `Product.stock == SUM(MovimientoStock.diferencia)`), manteniendo `Heladería Dulce Crema` y `Boutique Urbana` sin ventas para demostración de `AC-11`.
-* **DEF-21 (Seguridad Arqueo Ciego `ADR-04`):** Bloqueo `HTTP 403` en `GET /caja/resumen/{id}` si un cajero consulta su propio turno mientras permanece `abierto`, omisión de `ventas_efectivo` y `total_esperado` en `GET /caja/estado` y props de `POSController@index` para rol `cajero`, y refuerzo explícito de `negocio_id` en el filtro de cajeros de `CajaController@index`.
+### 1.2 Retiros Parciales (`F7`), Concurrencia Optimista (`lock_version`) y Estabilización (`DEF-14`, `DEF-18`, `DEF-20`, `DEF-21`)
+* **Retiros Parciales de Efectivo (`PBI-03`, atajo `F7`):** Nuevo flujo completo con tabla `retiros_caja`, modelo `RetiroCaja` (`HasNegocio`), endpoint `POST /caja/retirar`, motivo obligatorio, protección de arqueo ciego ante retiros superiores al efectivo en gaveta (`HTTP 422` sin revelar saldo teórico), descuento automático en `total_esperado = monto_inicial + ventas_efectivo - monto_retiros`, detalle de retiros en `Cajas` (`/cajas`) y sección dedicada en el Acta de Arqueo imprimible.
+* **Control de Concurrencia Optimista (`DEF-14`):** Columna `turnos_caja.lock_version` incrementada en ventas POS y retiros de caja; rechazo con `HTTP 409 Conflict` si el cliente intenta retirar o cerrar turno sobre un estado desactualizado.
+* **CI Staging sobre MySQL 8.0 (`DEF-18`):** Nuevo job `mysql-staging` en [`.github/workflows/tests.yml`](.github/workflows/tests.yml) y prueba [`MysqlReferentialIntegrityTest.php`](gestisoft-app/tests/Feature/MysqlReferentialIntegrityTest.php) que verifican el bloqueo físico `restrictOnDelete()` directamente sobre motor MySQL real.
+* **Medición HTTP/cURL End-to-End (`127.0.0.1:8000`):** [`scripts/medir-latencia.php`](scripts/medir-latencia.php) ahora mide latencias reales sobre servidor HTTP (incluyendo sesión, CSRF y MySQL), obteniendo $p95 \le 155.96\text{ ms}$ en los 4 flujos críticos (`reporte-calidad-latencia.md`).
+* **DEF-20 (Crítico de Despliegue):** Eliminación de `WithoutModelEvents` en [`DatabaseSeeder.php`](gestisoft-app/database/seeders/DatabaseSeeder.php) (que impedía ejecutar `php artisan migrate --seed` en instalaciones limpias al desactivar `HasNegocio`), protección contra sobreescritura de stock al re-ejecutar [`NegociosYProductosSeeder.php`](gestisoft-app/database/seeders/NegociosYProductosSeeder.php), e incorporación del seeder determinista e idempotente [`DemoVentasHistoricasSeeder.php`](gestisoft-app/database/seeders/DemoVentasHistoricasSeeder.php) con 105 días de historial y retiros parciales de ejemplo para `Completos Hugo` y `PokéStore TCG & Coleccionables` (respetando al 100% el invariante `Product.stock == SUM(MovimientoStock.diferencia)`), manteniendo `Heladería Dulce Crema` y `Boutique Urbana` sin ventas para demostración de `AC-11`.
+* **DEF-21 (Seguridad Arqueo Ciego `ADR-04`):** Bloqueo `HTTP 403` en `GET /caja/resumen/{id}` si un cajero consulta su propio turno mientras permanece `abierto`, omisión de `ventas_efectivo`, `monto_retiros` y `total_esperado` en `GET /caja/estado` y props de `POSController@index` para rol `cajero`, y refuerzo explícito de `negocio_id` en el filtro de cajeros de `CajaController@index`.
 
 ### 1.3 Paquete de Liberación, Operación y Transferencia (Semana 16–17)
 Incorporación de la documentación operativa completa exigida para la entrega final:
@@ -43,7 +47,7 @@ Incorporación de la documentación operativa completa exigida para la entrega f
 ### Incluido (`PBI-01` a `PBI-05`)
 * Inventario multi-tenant y Kardex inmutable con `SoftDeletes` (`PBI-01`).
 * Punto de venta operado 100% por teclado y cálculo tributario exclusivo en servidor (`PBI-02`).
-* Control de turnos de caja, arqueo ciego, auditoría histórica y acta imprimible (`PBI-03`).
+* Control de turnos de caja, **retiros parciales con motivo (`F7`)**, **lock optimista (`lock_version`)**, arqueo ciego, auditoría histórica y acta imprimible (`PBI-03`).
 * Gestión de usuarios bajo mínimo privilegio y RBAC estricto (`PBI-04`).
 * Dashboard estadístico y analítica comercial (`PBI-05`).
 
@@ -51,10 +55,10 @@ Incorporación de la documentación operativa completa exigida para la entrega f
 * Facturación electrónica o integración directa con el Servicio de Impuestos Internos (SII).
 * Integración con pasarelas de pago físicas/online (Transbank, MercadoPago) o gavetas USB.
 * Exportación de reportes del Dashboard a PDF/Excel y gestión de costos de compra/COGS por SKU.
-* Operación multi-sucursal y múltiples cajas concurrentes por tienda. *(Nota: los retiros parciales de efectivo durante el turno se planifican en el corte de estabilización inmediato del Incremento 3).*
+* Operación multi-sucursal y múltiples cajas concurrentes por tienda.
 
 ### Limitaciones Declaradas
 1. **Entorno de Entrega:** Validado para demostración en entorno local controlado (PHP 8.4/8.5 + MySQL 8/MariaDB + Vite/Node 22); no constituye un entorno productivo público con SLA ni TLS gestionado.
-2. **Suite de Pruebas CI vs. Motor MySQL (`DEF-18`):** Las 87 pruebas automatizadas en CI corren sobre SQLite en memoria por portabilidad; el comportamiento de `restrictOnDelete()` en MySQL se verifica adicionalmente en el entorno local MySQL.
-3. **Concurrencia de Caja (`DEF-14` / `DEF-17`):** Protegida mediante `lockForUpdate()` y reintentos transaccionales en backend; la concurrencia simultánea de dos cajeros sobre una misma caja física queda mitigada operacionalmente por turno exclusivo por usuario.
+2. **Validación Empírica en Terreno (`H-01` / `H-03`):** Protocolo estructurado listo en [`investigacion/protocolo-piloto-terreno.md`](investigacion/protocolo-piloto-terreno.md); las métricas registradas a la fecha corresponden a *role-playing* en laboratorio y estimación KLM, a la espera de sesiones presenciales con locatarios reales.
+3. **Concurrencia de Caja (`DEF-14` / `DEF-17`):** Protegida mediante `lockForUpdate()`, reintentos transaccionales y `lock_version` (`HTTP 409 Conflict`) en backend; la operación paralela de dos cajeros físicos en una misma gaveta queda restringida al modelo de turno exclusivo por usuario.
 4. **Transferencia Externa (`TRF-01`–`TRF-05`):** La ejecución independiente por un tercero se completará y registrará en Semana 17 antes de promover `v1.0.0-rc1` a `v1.0.0`.

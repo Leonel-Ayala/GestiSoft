@@ -33,99 +33,148 @@ $envInfo = [];
 
 if ($serverRunning) {
     echo "Servidor HTTP detectado en $baseUrl. Ejecutando pruebas vía HTTP/cURL...\n";
-    $cookieFile = tempnam(sys_get_temp_dir(), 'gestisoft_cookie_');
 
-    // 1. Obtener token CSRF de /login
-    $ch = curl_init($baseUrl . '/login');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_COOKIEJAR, $cookieFile);
-    curl_setopt($ch, CURLOPT_COOKIEFILE, $cookieFile);
-    $html = curl_exec($ch);
-    curl_close($ch);
+    $httpRequest = function (string $method, string $path, array &$cookies, ?array $jsonBody = null) use ($baseUrl): array {
+        $ch = curl_init($baseUrl . $path);
+        $location = '';
 
-    preg_match('/name="_token" value="([^"]+)"/', $html, $matches);
-    $token = $matches[1] ?? '';
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HEADERFUNCTION, function ($curl, string $headerLine) use (&$cookies, &$location): int {
+            if (preg_match('/^Set-Cookie:\s*([^=]+)=([^;\r\n]+)/i', $headerLine, $m)) {
+                $cookies[trim($m[1])] = trim($m[2]);
+            } elseif (preg_match('/^Location:\s*(.+)$/i', $headerLine, $m)) {
+                $location = trim($m[1]);
+            }
+            return strlen($headerLine);
+        });
 
-    // 2. Login
-    $ch = curl_init($baseUrl . '/login');
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
-        '_token' => $token,
-        'email' => 'cajero@gestisoft.cl',
-        'password' => 'cajero1234',
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_COOKIEJAR, $cookieFile);
-    curl_setopt($ch, CURLOPT_COOKIEFILE, $cookieFile);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_exec($ch);
-    curl_close($ch);
+        $headers = [
+            'Accept: application/json',
+            'Origin: ' . $baseUrl,
+            'Referer: ' . $baseUrl . '/login',
+        ];
+        if (!empty($cookies)) {
+            $cookiePairs = [];
+            foreach ($cookies as $k => $v) {
+                $cookiePairs[] = $k . '=' . $v;
+            }
+            curl_setopt($ch, CURLOPT_COOKIE, implode('; ', $cookiePairs));
+        }
+
+        if (strtoupper($method) === 'POST') {
+            curl_setopt($ch, CURLOPT_POST, true);
+            $payload = json_encode($jsonBody ?? []);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+            $headers[] = 'Content-Type: application/json';
+            if (isset($cookies['XSRF-TOKEN'])) {
+                $headers[] = 'X-XSRF-TOKEN: ' . urldecode($cookies['XSRF-TOKEN']);
+            }
+        }
+
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        unset($ch);
+
+        return ['code' => $code, 'body' => $body ?: '', 'location' => $location, 'error' => $err];
+    };
+
+    $httpLogin = function (string $email, string $password) use ($httpRequest): array {
+        $cookies = [];
+        $getRes = $httpRequest('GET', '/login', $cookies);
+        if ($getRes['code'] >= 400 || empty($cookies['XSRF-TOKEN'])) {
+            fwrite(STDERR, "Error: GET /login devolvió código {$getRes['code']} o no entregó XSRF-TOKEN.\n");
+            exit(1);
+        }
+
+        $postRes = $httpRequest('POST', '/login', $cookies, [
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        if ($postRes['code'] !== 302 || str_ends_with(rtrim($postRes['location'], '/'), '/login')) {
+            fwrite(STDERR, "Error: POST /login para $email falló (HTTP {$postRes['code']}, Location: {$postRes['location']}).\n");
+            exit(1);
+        }
+
+        return $cookies;
+    };
+
+    $cajeroCookies = $httpLogin('cajero@gestisoft.cl', 'cajero1234');
 
     // Medición de Búsqueda
     $latencias['busqueda'] = [];
     for ($i = 1; $i <= $n; $i++) {
         $t0 = hrtime(true);
-        $ch = curl_init($baseUrl . '/pos/search?q=martillo');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_COOKIEFILE, $cookieFile);
-        curl_exec($ch);
-        curl_close($ch);
+        $res = $httpRequest('GET', '/pos/search?q=Polera', $cajeroCookies);
         $t1 = hrtime(true);
+        if ($res['code'] !== 200) {
+            fwrite(STDERR, "Error HTTP en /pos/search (iteración $i): código {$res['code']}\n");
+            exit(1);
+        }
         $latencias['busqueda'][] = ($t1 - $t0) / 1e6;
     }
 
-    // Medición de Estado de Caja
+    // Medición de Estado de Caja y detección de turno abierto para checkout HTTP
     $latencias['estado_caja'] = [];
+    $turnoAbiertoHttp = false;
     for ($i = 1; $i <= $n; $i++) {
         $t0 = hrtime(true);
-        $ch = curl_init($baseUrl . '/caja/estado');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_COOKIEFILE, $cookieFile);
-        curl_exec($ch);
-        curl_close($ch);
+        $res = $httpRequest('GET', '/caja/estado', $cajeroCookies);
         $t1 = hrtime(true);
+        if ($res['code'] !== 200) {
+            fwrite(STDERR, "Error HTTP en /caja/estado (iteración $i): código {$res['code']}\n");
+            exit(1);
+        }
         $latencias['estado_caja'][] = ($t1 - $t0) / 1e6;
+        if ($i === 1 && $res['body'] !== '') {
+            $decoded = json_decode($res['body'], true);
+            $turnoAbiertoHttp = !empty($decoded['abierto']);
+        }
     }
 
-    // Medición de Dashboard Estadístico como Administrador (PBI-05)
-    $adminCookieFile = tempnam(sys_get_temp_dir(), 'gestisoft_admin_cookie_');
-    $ch = curl_init($baseUrl . '/login');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_COOKIEJAR, $adminCookieFile);
-    curl_setopt($ch, CURLOPT_COOKIEFILE, $adminCookieFile);
-    $htmlAdmin = curl_exec($ch);
-    curl_close($ch);
-    preg_match('/name="_token" value="([^"]+)"/', $htmlAdmin, $matchesAdmin);
-    $tokenAdmin = $matchesAdmin[1] ?? '';
+    // Medición de Checkout vía HTTP si existe un turno abierto y producto disponible
+    if ($turnoAbiertoHttp) {
+        $searchProd = $httpRequest('GET', '/pos/search?q=ROP-001', $cajeroCookies);
+        $prods = json_decode($searchProd['body'] ?: '[]', true);
+        $prodId = $prods[0]['id'] ?? null;
+        $prodPrice = $prods[0]['price'] ?? 10000;
 
-    $ch = curl_init($baseUrl . '/login');
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
-        '_token' => $tokenAdmin,
-        'email' => 'hugo@gmail.com',
-        'password' => 'admin1234',
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_COOKIEJAR, $adminCookieFile);
-    curl_setopt($ch, CURLOPT_COOKIEFILE, $adminCookieFile);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_exec($ch);
-    curl_close($ch);
+        if ($prodId) {
+            $latencias['checkout'] = [];
+            for ($i = 1; $i <= $n; $i++) {
+                $t0 = hrtime(true);
+                $res = $httpRequest('POST', '/pos/checkout', $cajeroCookies, [
+                    'items' => [['product_id' => $prodId, 'quantity' => 1]],
+                    'payment_method' => 'Efectivo',
+                    'amount_received' => $prodPrice,
+                ]);
+                $t1 = hrtime(true);
+                if ($res['code'] >= 400 || $res['code'] === 0) {
+                    fwrite(STDERR, "Error HTTP en /pos/checkout (iteración $i): código {$res['code']} body={$res['body']}\n");
+                    exit(1);
+                }
+                $latencias['checkout'][] = ($t1 - $t0) / 1e6;
+            }
+        }
+    }
+
+    // Medición de Dashboard Estadístico como Administrador (PBI-05 - PokéStore TCG con historial de 203 ventas)
+    $adminCookies = $httpLogin('pokemon@gestisoft.cl', 'admin1234');
 
     $latencias['dashboard'] = [];
     for ($i = 1; $i <= $n; $i++) {
         $t0 = hrtime(true);
-        $ch = curl_init($baseUrl . '/dashboard');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_COOKIEFILE, $adminCookieFile);
-        curl_exec($ch);
-        curl_close($ch);
+        $res = $httpRequest('GET', '/dashboard', $adminCookies);
         $t1 = hrtime(true);
+        if ($res['code'] !== 200) {
+            fwrite(STDERR, "Error HTTP en /dashboard (iteración $i): código {$res['code']}\n");
+            exit(1);
+        }
         $latencias['dashboard'][] = ($t1 - $t0) / 1e6;
     }
 
-    @unlink($adminCookieFile);
-    @unlink($cookieFile);
     $envInfo['MODO'] = "HTTP Remoto ($baseUrl)";
 } else {
     echo "Servidor HTTP no detectado en $baseUrl. Ejecutando mediciones directas sobre Kernel Laravel...\n";

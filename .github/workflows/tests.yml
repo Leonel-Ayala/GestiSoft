@@ -40,5 +40,69 @@ jobs:
       - name: Regresión Incremento 1 (inventario, POS, roles, multi-tenant, Kardex)
         run: php artisan test --group=regresion
 
-      - name: Suite completa
+      - name: Suite completa (SQLite)
         run: php artisan test
+
+  mysql-staging:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: gestisoft_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=10s --health-timeout=5s --health-retries=5
+
+    defaults:
+      run:
+        working-directory: gestisoft-app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, mysqli, pdo_sqlite, sqlite3, zip
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare MySQL Staging Environment
+        run: |
+          cp .env.example .env
+          sed -i 's/DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env
+          sed -i 's/# DB_HOST=.*/DB_HOST=127.0.0.1/' .env
+          sed -i 's/# DB_PORT=.*/DB_PORT=3306/' .env
+          sed -i 's/# DB_DATABASE=.*/DB_DATABASE=gestisoft_test/' .env
+          sed -i 's/# DB_USERNAME=.*/DB_USERNAME=root/' .env
+          sed -i 's/# DB_PASSWORD=.*/DB_PASSWORD=root/' .env
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Generate App Key
+        run: php artisan key:generate
+
+      - name: Build Frontend Assets
+        run: npm install --legacy-peer-deps && npm run build
+
+      - name: Migrate and Seed Clean MySQL Staging DB (DEF-20)
+        run: php artisan migrate --seed --force
+
+      - name: Suite Completa sobre MySQL 8.0 (DEF-18 restrictOnDelete)
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: gestisoft_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: php artisan test --group=regresion && php artisan test

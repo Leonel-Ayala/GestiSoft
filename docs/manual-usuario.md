@@ -24,6 +24,7 @@ Guía práctica para **Administradores (Dueños de Local)** y **Cajeros de Mostr
 | **`F2`** | Abrir modal de Apertura de Turno de Caja (cuando la caja está cerrada). |
 | **`F4`** | Enfocar inmediatamente el buscador de SKU o nombre del producto. |
 | **`Enter`** | Agregar producto por SKU exacto o confirmar selección del listado. |
+| **`F7`** | Abrir modal **Retiro Parcial de Efectivo** con motivo obligatorio (cuando el turno está abierto). |
 | **`F8`** | Abrir modal **Cobrar e Imprimir Ticket** (con productos en el carro). |
 | **`F9`** | Abrir modal **Cerrar Caja / Arqueo** ciego (cuando el turno está abierto). |
 | **`Esc`** | Cerrar el modal o menú desplegable activo sin perder el foco. |
@@ -31,11 +32,16 @@ Guía práctica para **Administradores (Dueños de Local)** y **Cajeros de Mostr
 * **Medios de Pago Admitidos:** `Efectivo` (ingresar monto recibido para cálculo exacto de vuelto en servidor), `Débito`, `Crédito` y `Transferencia`.
 * **Validación de Stock:** El sistema impide agregar o cobrar unidades por encima del stock disponible.
 
-### 2.3 Cierre de Caja mediante Arqueo Ciego (`F9`)
+### 2.3 Retiros Parciales de Efectivo (`F7`)
+1. Durante un turno abierto, presione **`F7`** o haga clic en **Retiro Efectivo (F7)**.
+2. Ingrese el **monto retirado** (en CLP) y un **motivo obligatorio** (por ejemplo: *Compra de hielo*, *Pago proveedor menor* o *Retiro de seguridad*).
+3. Por seguridad del arqueo ciego (`ADR-04`), si intenta retirar más efectivo del disponible en gaveta, el sistema rechazará la operación sin revelar el saldo teórico exacto. Si otro evento modificó la caja mientras tenía la ventana abierta, el control de concurrencia solicitará confirmar con el estado actualizado.
+
+### 2.4 Cierre de Caja mediante Arqueo Ciego (`F9`)
 1. Presione **`F9`** o haga clic en **Cerrar Caja / Arqueo**.
-2. Cuente el dinero físico en gaveta e ingrese el total en **Efectivo Físico Declarado**. *Por seguridad (`ADR-04`), el sistema no muestra el saldo teórico antes de confirmar el cierre.*
+2. Cuente el dinero físico en gaveta e ingrese el total en **Efectivo Físico Declarado**. *Por seguridad (`ADR-04`), el sistema no muestra el saldo teórico antes de confirmar el cierre; los retiros parciales registrados ya se descuentan automáticamente del efectivo esperado.*
 3. Opcionalmente agregue observaciones y confirme el cierre.
-4. En pantalla aparecerá el resumen oficial de cierre (cuadrado, faltante o sobrante).
+4. En pantalla aparecerá el resumen oficial de cierre (cuadrado, faltante o sobrante), desglosando fondo inicial, ventas en efectivo y retiros parciales.
 
 ---
 
@@ -76,7 +82,7 @@ En comercios recién creados o periodos sin ventas, el sistema oculta todos los 
 ## 4. Inventario, Usuarios y Auditoría de Cajas (Solo Administrador)
 * **Inventario (`/inventory`):** Crear SKU (nombre, precio en CLP, stock inicial >= 0). Al modificar manualmente el stock en **Editar**, es **obligatorio indicar el motivo** para el registro inmutable del Kardex (`movimiento_stocks`). Al eliminar un producto se aplica *Soft Delete* conservando su historial.
 * **Usuarios (`/users`):** Permite crear cuentas para cajeros (por seguridad `ADR-06`, el sistema asigna siempre el rol `cajero`) o desvincular empleados sin borrar su historial (no permite auto-eliminarse).
-* **Cajas (`/cajas`):** Muestra el historial de turnos (por defecto **Este Mes**, con selector **Histórico Completo**), filtros por fecha/estado/cajero, detalle boleta por boleta (**Ver Boletas**) y **Acta de Arqueo imprimible**.
+* **Cajas (`/cajas`):** Muestra el historial de turnos (por defecto **Este Mes**, con selector **Histórico Completo**), filtros por fecha/estado/cajero, total de **Retiros Parciales**, detalle boleta por boleta junto a la lista de retiros (**Ver Boletas**) y **Acta de Arqueo imprimible** con el registro de retiros del turno.
 
 ---
 

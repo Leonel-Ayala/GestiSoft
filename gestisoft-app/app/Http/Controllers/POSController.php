@@ -27,6 +27,8 @@ class POSController extends Controller
             $turnoData = [
                 'id' => $turno->id,
                 'monto_inicial' => $turno->monto_inicial,
+                'monto_retiros' => (int) ($turno->monto_retiros ?? 0),
+                'lock_version' => (int) ($turno->lock_version ?? 1),
                 'fecha_apertura' => $turno->fecha_apertura ? $turno->fecha_apertura->format('H:i d/m/Y') : null,
                 'ventas_debito' => $turno->monto_ventas_debito,
                 'ventas_credito' => $turno->monto_ventas_credito,
@@ -183,8 +185,9 @@ class POSController extends Controller
                 ]);
             }
 
-            // 7. Sincronizar totales del turno activo tras la venta
+            // 7. Sincronizar totales del turno activo tras la venta y avanzar versión optimista
             $turnoActivo->sincronizarTotales();
+            $turnoActivo->increment('lock_version');
 
             DB::commit();
 
