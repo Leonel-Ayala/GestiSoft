@@ -17,19 +17,19 @@ class NegociosYProductosSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->command->newLine();
-        $this->command->info('===============================================================');
-        $this->command->info('  INICIANDO SEEDER: NEGOCIOS, ADMINISTRADORES Y PRODUCTOS      ');
-        $this->command->info('===============================================================');
+        $this->command?->newLine();
+        $this->command?->info('===============================================================');
+        $this->command?->info('  INICIANDO SEEDER: NEGOCIOS, ADMINISTRADORES Y PRODUCTOS      ');
+        $this->command?->info('===============================================================');
 
         // 1. CONSULTAR A LA BASE DE DATOS LOS DUEÑOS Y LOCALES EXISTENTES
-        $this->command->newLine();
-        $this->command->comment('1. Consultando los dueños y locales existentes en la base de datos...');
-        
+        $this->command?->newLine();
+        $this->command?->comment('1. Consultando los dueños y locales existentes en la base de datos...');
+
         $duenosExistentes = User::where('role', 'admin')->with('negocio')->get();
 
         if ($duenosExistentes->isEmpty()) {
-            $this->command->warn('   No se encontraron administradores previos en la base de datos.');
+            $this->command?->warn('   No se encontraron administradores previos en la base de datos.');
         } else {
             $tableData = $duenosExistentes->map(function ($user) {
                 return [
@@ -40,12 +40,40 @@ class NegociosYProductosSeeder extends Seeder
                     'Nombre Negocio' => $user->negocio ? $user->negocio->name : 'N/A',
                 ];
             });
-            $this->command->table(['ID Usuario', 'Dueño / Admin', 'Email', 'Negocio ID', 'Nombre Negocio'], $tableData);
+            $this->command?->table(['ID Usuario', 'Dueño / Admin', 'Email', 'Negocio ID', 'Nombre Negocio'], $tableData);
         }
 
-        // 2. DEFINICIÓN DE LOS 3 NUEVOS NEGOCIOS CON SUS ADMINISTRADORES Y PRODUCTOS
-        $nuevosNegocios = [
-            // RUBRO: ROPA / MODA
+        // 2. DEFINICIÓN DE LOS NEGOCIOS GARANTIZADOS CON SUS ADMINISTRADORES, CAJEROS Y PRODUCTOS
+        $negociosConfig = [
+            // RUBRO: COMIDA RÁPIDA / BAZAR (NEGOCIO PRINCIPAL DE HUGO)
+            [
+                'negocio' => 'Completos Hugo',
+                'admin' => [
+                    'name' => 'Hugo',
+                    'email' => 'hugo@gmail.com',
+                    'password' => 'admin1234',
+                    'role' => 'admin',
+                ],
+                'cajero' => [
+                    'name' => 'Luis Barrios',
+                    'email' => 'lb@gestisoft.cl',
+                    'password' => 'cajero1234',
+                ],
+                'productos' => [
+                    ['sku' => 'HUG-001', 'name' => 'Figura Pokemon', 'price' => 7300, 'stock' => 6],
+                    ['sku' => 'HUG-002', 'name' => 'Caja Sobres Pokemon', 'price' => 60000, 'stock' => 0],
+                    ['sku' => 'HUG-003', 'name' => 'Sobre Pokemon', 'price' => 6000, 'stock' => 60],
+                    ['sku' => 'HUG-004', 'name' => 'Completo Italiano Gigante', 'price' => 3200, 'stock' => 43],
+                    ['sku' => 'HUG-005', 'name' => 'Completo Dinámico Especial', 'price' => 3400, 'stock' => 39],
+                    ['sku' => 'HUG-006', 'name' => 'As Italiano Vacuno', 'price' => 4500, 'stock' => 30],
+                    ['sku' => 'HUG-007', 'name' => 'Churrasco Palta Mayo', 'price' => 4990, 'stock' => 22],
+                    ['sku' => 'HUG-008', 'name' => 'Porción Papas Fritas Grandes', 'price' => 3500, 'stock' => 27],
+                    ['sku' => 'HUG-009', 'name' => 'Bebida Lata Coca-Cola 350ml', 'price' => 1500, 'stock' => 57],
+                    ['sku' => 'HUG-010', 'name' => 'Empanada de Pino Tradicional', 'price' => 2500, 'stock' => 35],
+                ],
+            ],
+
+            // RUBRO: ROPA / MODA (DEMO SIN VENTAS / AC-11 O HISTORIAL PROPIO)
             [
                 'negocio' => 'Boutique Urbana',
                 'admin' => [
@@ -54,7 +82,11 @@ class NegociosYProductosSeeder extends Seeder
                     'password' => 'admin1234',
                     'role' => 'admin',
                 ],
-                'rubro' => 'Ropa y Vestuario',
+                'cajero' => [
+                    'name' => 'Hugo Cajero',
+                    'email' => 'cajero@gestisoft.cl',
+                    'password' => 'cajero1234',
+                ],
                 'productos' => [
                     ['sku' => 'ROP-001', 'name' => 'Polera Básica Algodón Unisex', 'price' => 9990, 'stock' => 35],
                     ['sku' => 'ROP-002', 'name' => 'Jeans Denim Slim Fit Clásico', 'price' => 24990, 'stock' => 20],
@@ -78,7 +110,11 @@ class NegociosYProductosSeeder extends Seeder
                     'password' => 'admin1234',
                     'role' => 'admin',
                 ],
-                'rubro' => 'Cartas Pokémon y Coleccionables',
+                'cajero' => [
+                    'name' => 'Brock Cajero',
+                    'email' => 'brock.cajero@gestisoft.cl',
+                    'password' => 'cajero1234',
+                ],
                 'productos' => [
                     ['sku' => 'PKM-001', 'name' => 'Sobre Booster Pack Escarlata y Púrpura', 'price' => 5500, 'stock' => 80],
                     ['sku' => 'PKM-002', 'name' => 'Elite Trainer Box (ETB) Corona Astral', 'price' => 54990, 'stock' => 10],
@@ -93,7 +129,7 @@ class NegociosYProductosSeeder extends Seeder
                 ],
             ],
 
-            // RUBRO: VENTA DE HELADOS / HELADERÍA
+            // RUBRO: VENTA DE HELADOS / HELADERÍA (MANTENER SIN VENTAS PARA DEMO ESTADO VACÍO AC-11)
             [
                 'negocio' => 'Heladería Dulce Crema',
                 'admin' => [
@@ -102,7 +138,7 @@ class NegociosYProductosSeeder extends Seeder
                     'password' => 'admin1234',
                     'role' => 'admin',
                 ],
-                'rubro' => 'Venta de Helados',
+                'cajero' => null,
                 'productos' => [
                     ['sku' => 'HLD-001', 'name' => 'Barquillo Simple 1 Bola Artesanal', 'price' => 2200, 'stock' => 60],
                     ['sku' => 'HLD-002', 'name' => 'Barquillo Doble 2 Sabores Artesanal', 'price' => 3500, 'stock' => 50],
@@ -118,17 +154,15 @@ class NegociosYProductosSeeder extends Seeder
             ],
         ];
 
-        // 3. CREAR NUEVOS NEGOCIOS, ADMINISTRADORES Y SUS 10 PRODUCTOS USANDO LOGIN TEMPORAL
-        $this->command->newLine();
-        $this->command->comment('2. Creando los nuevos negocios y utilizando Auth::login para activar el trait HasNegocio...');
+        // 3. CREAR O ASEGURAR NEGOCIOS, ADMINISTRADORES, CAJEROS Y PRODUCTOS
+        $this->command?->newLine();
+        $this->command?->comment('2. Asegurando negocios, usuarios y catálogos con HasNegocio...');
 
-        foreach ($nuevosNegocios as $data) {
-            // A. Crear o recuperar el Negocio
+        foreach ($negociosConfig as $data) {
             $negocio = Negocio::firstOrCreate(
                 ['name' => $data['negocio']]
             );
 
-            // B. Crear o recuperar el Administrador
             $admin = User::firstOrCreate(
                 ['email' => $data['admin']['email']],
                 [
@@ -139,50 +173,42 @@ class NegociosYProductosSeeder extends Seeder
                 ]
             );
 
-            // Asegurar que el negocio_id esté sincronizado
             if ($admin->negocio_id !== $negocio->id) {
                 $admin->negocio_id = $negocio->id;
                 $admin->save();
             }
 
-            // Crear cajero de prueba para el primer negocio (Boutique Urbana) para evaluaciones y demos
-            if ($negocio->name === 'Boutique Urbana') {
+            if (!empty($data['cajero'])) {
                 User::firstOrCreate(
-                    ['email' => 'cajero@gestisoft.cl'],
+                    ['email' => $data['cajero']['email']],
                     [
-                        'name' => 'Hugo Cajero',
-                        'password' => Hash::make('cajero1234'),
+                        'name' => $data['cajero']['name'],
+                        'password' => Hash::make($data['cajero']['password']),
                         'role' => 'cajero',
                         'negocio_id' => $negocio->id,
                     ]
                 );
             }
 
-            $this->command->info(sprintf(
-                '   -> Negocio [%d]: "%s" | Admin: "%s" (%s) | Clave: %s',
+            $this->command?->info(sprintf(
+                '   -> Negocio [%d]: "%s" | Admin: "%s" (%s)',
                 $negocio->id,
                 $negocio->name,
                 $admin->name,
-                $admin->email,
-                $data['admin']['password']
+                $admin->email
             ));
 
-            // C. INICIAR SESIÓN TEMPORAL CON EL ADMIN DEL NEGOCIO
             Auth::login($admin);
 
             $productosGuardados = 0;
             foreach ($data['productos'] as $prodData) {
-                // Gracias a Auth::login() y al Trait HasNegocio:
-                // 1) El Global Scope busca solo en este negocio (WHERE negocio_id = $admin->negocio_id)
-                // 2) El evento creating asigna $model->negocio_id = Auth::user()->negocio_id automáticamente
-                // 3) Product::$fillable no necesita 'negocio_id'
-                $producto = Product::where('sku', $prodData['sku'])->first();
+                $producto = Product::withTrashed()->where('sku', $prodData['sku'])->first();
 
                 if ($producto) {
+                    // DEF-20: No sobreescribir stock existente para no romper invariante stock == sum(Kardex)
                     $producto->update([
                         'name' => $prodData['name'],
                         'price' => $prodData['price'],
-                        'stock' => $prodData['stock'],
                     ]);
                 } else {
                     $producto = Product::create([
@@ -192,111 +218,66 @@ class NegociosYProductosSeeder extends Seeder
                         'stock' => $prodData['stock'],
                     ]);
 
-                    // Registrar movimiento de stock inicial
-                    MovimientoStock::firstOrCreate(
-                        [
-                            'product_id' => $producto->id,
-                            'motivo' => 'Inventario Inicial',
-                        ],
-                        [
-                            'user_id' => Auth::id(),
-                            'cantidad_anterior' => 0,
-                            'cantidad_nueva' => $producto->stock,
-                            'diferencia' => $producto->stock,
-                        ]
-                    );
+                    MovimientoStock::create([
+                        'product_id' => $producto->id,
+                        'user_id' => Auth::id(),
+                        'cantidad_anterior' => 0,
+                        'cantidad_nueva' => $producto->stock,
+                        'diferencia' => $producto->stock,
+                        'motivo' => 'Inventario Inicial',
+                    ]);
                 }
 
                 $productosGuardados++;
             }
 
-            // D. CERRAR SESIÓN DEL ADMIN ACTUAL
             Auth::logout();
 
-            $this->command->line(sprintf('      ✓ %d productos creados con HasNegocio y sesión cerrada.', $productosGuardados));
+            $this->command?->line(sprintf('      ✓ %d productos verificados con HasNegocio.', $productosGuardados));
         }
 
-        // 4. ASEGURAR QUE LOS NEGOCIOS EXISTENTES TENGAN AL MENOS 10 PRODUCTOS
-        $this->command->newLine();
-        $this->command->comment('3. Completando productos para negocios previos mediante Auth::login de sus dueños...');
-
-        $productosExtrasPorNegocio = [
-            'Completos Hugo' => [
-                ['sku' => 'HUG-004', 'name' => 'Completo Italiano Gigante', 'price' => 3200, 'stock' => 50],
-                ['sku' => 'HUG-005', 'name' => 'Completo Dinámico Especial', 'price' => 3400, 'stock' => 45],
-                ['sku' => 'HUG-006', 'name' => 'As Italiano Vacuno', 'price' => 4500, 'stock' => 30],
-                ['sku' => 'HUG-007', 'name' => 'Churrasco Palta Mayo', 'price' => 4990, 'stock' => 25],
-                ['sku' => 'HUG-008', 'name' => 'Porción Papas Fritas Grandes', 'price' => 3500, 'stock' => 40],
-                ['sku' => 'HUG-009', 'name' => 'Bebida Lata Coca-Cola 350ml', 'price' => 1500, 'stock' => 60],
-                ['sku' => 'HUG-010', 'name' => 'Empanada de Pino Tradicional', 'price' => 2500, 'stock' => 35],
-            ],
-            'Abarrotes Laura' => [
-                ['sku' => 'AL-002', 'name' => 'Arroz Grado 1 Selección 1kg', 'price' => 1890, 'stock' => 40],
-                ['sku' => 'AL-003', 'name' => 'Aceite Vegetal Maravilla 900ml', 'price' => 2790, 'stock' => 30],
-                ['sku' => 'AL-004', 'name' => 'Fideos Spaghetti Nº5 400g', 'price' => 1090, 'stock' => 50],
-                ['sku' => 'AL-005', 'name' => 'Azúcar Blanca Refinada 1kg', 'price' => 1490, 'stock' => 35],
-                ['sku' => 'AL-006', 'name' => 'Leche Entera Tetra 1 Litro', 'price' => 1290, 'stock' => 45],
-                ['sku' => 'AL-007', 'name' => 'Atún Lomitos en Agua 160g', 'price' => 1650, 'stock' => 30],
-                ['sku' => 'AL-008', 'name' => 'Té en Bolsitas Caja x100 unidades', 'price' => 3290, 'stock' => 25],
-                ['sku' => 'AL-009', 'name' => 'Pan de Molde Blanco XL', 'price' => 2490, 'stock' => 20],
-                ['sku' => 'AL-010', 'name' => 'Bebida Gaseosa 1.5L', 'price' => 2100, 'stock' => 30],
-            ],
-        ];
-
-        foreach ($productosExtrasPorNegocio as $nombreNegocio => $extras) {
-            $negocio = Negocio::where('name', $nombreNegocio)->first();
-            if (! $negocio) {
-                continue;
-            }
-
-            $admin = User::where('negocio_id', $negocio->id)->where('role', 'admin')->first();
-            if (! $admin) {
-                continue;
-            }
-
-            // Iniciar sesión temporal con el dueño del negocio
-            Auth::login($admin);
-
-            $totalProductosNegocio = Product::count(); // Filtrado automáticamente por el Global Scope
-
-            if ($totalProductosNegocio < 10) {
-                foreach ($extras as $extra) {
-                    $producto = Product::where('sku', $extra['sku'])->first();
-                    if (! $producto) {
-                        $nuevoProd = Product::create([
-                            'sku' => $extra['sku'],
-                            'name' => $extra['name'],
-                            'price' => $extra['price'],
-                            'stock' => $extra['stock'],
-                        ]);
-
-                        MovimientoStock::firstOrCreate(
-                            [
+        // 4. COMPLETAR PRODUCTOS SI EXISTE ABARROTES LAURA EN BD PREVIA
+        $abLaura = Negocio::where('name', 'Abarrotes Laura')->first();
+        if ($abLaura) {
+            $adminLaura = User::where('negocio_id', $abLaura->id)->where('role', 'admin')->first();
+            if ($adminLaura) {
+                Auth::login($adminLaura);
+                $extrasLaura = [
+                    ['sku' => 'AL-002', 'name' => 'Arroz Grado 1 Selección 1kg', 'price' => 1890, 'stock' => 40],
+                    ['sku' => 'AL-003', 'name' => 'Aceite Vegetal Maravilla 900ml', 'price' => 2790, 'stock' => 30],
+                    ['sku' => 'AL-004', 'name' => 'Fideos Spaghetti Nº5 400g', 'price' => 1090, 'stock' => 50],
+                    ['sku' => 'AL-005', 'name' => 'Azúcar Blanca Refinada 1kg', 'price' => 1490, 'stock' => 35],
+                    ['sku' => 'AL-006', 'name' => 'Leche Entera Tetra 1 Litro', 'price' => 1290, 'stock' => 45],
+                    ['sku' => 'AL-007', 'name' => 'Atún Lomitos en Agua 160g', 'price' => 1650, 'stock' => 30],
+                    ['sku' => 'AL-008', 'name' => 'Té en Bolsitas Caja x100 unidades', 'price' => 3290, 'stock' => 25],
+                    ['sku' => 'AL-009', 'name' => 'Pan de Molde Blanco XL', 'price' => 2490, 'stock' => 20],
+                    ['sku' => 'AL-010', 'name' => 'Bebida Gaseosa 1.5L', 'price' => 2100, 'stock' => 30],
+                ];
+                if (Product::count() < 10) {
+                    foreach ($extrasLaura as $extra) {
+                        if (!Product::where('sku', $extra['sku'])->exists()) {
+                            $nuevoProd = Product::create($extra);
+                            MovimientoStock::create([
                                 'product_id' => $nuevoProd->id,
-                                'motivo' => 'Inventario Inicial',
-                            ],
-                            [
                                 'user_id' => Auth::id(),
                                 'cantidad_anterior' => 0,
                                 'cantidad_nueva' => $nuevoProd->stock,
                                 'diferencia' => $nuevoProd->stock,
-                            ]
-                        );
+                                'motivo' => 'Inventario Inicial',
+                            ]);
+                        }
                     }
                 }
+                Auth::logout();
             }
-
-            Auth::logout();
         }
 
-        // Asegurar que la sesión quede completamente cerrada al terminar
         Auth::logout();
 
-        // 5. RESUMEN FINAL EN CONSOLA
-        $this->command->newLine();
-        $this->command->info('===============================================================');
-        $this->command->info('  RESUMEN FINAL: NEGOCIOS Y PRODUCTOS EN LA PLATAFORMA        ');
-        $this->command->info('===============================================================');
+        $this->command?->newLine();
+        $this->command?->info('===============================================================');
+        $this->command?->info('  RESUMEN FINAL: NEGOCIOS Y PRODUCTOS EN LA PLATAFORMA        ');
+        $this->command?->info('===============================================================');
 
         $resumen = Negocio::with(['users' => function ($q) {
             $q->where('role', 'admin');
@@ -312,8 +293,7 @@ class NegociosYProductosSeeder extends Seeder
             ];
         });
 
-        $this->command->table(['ID', 'Negocio', 'Administrador(es)', 'Cant. Productos', 'Cumple >= 10'], $resumen);
-        $this->command->info('Seeder completado con éxito utilizando HasNegocio y Auth::login / Auth::logout.');
-        $this->command->newLine();
+        $this->command?->table(['ID', 'Negocio', 'Administrador(es)', 'Cant. Productos', 'Cumple >= 10'], $resumen);
+        $this->command?->info('Seeder base completado con éxito.');
     }
 }

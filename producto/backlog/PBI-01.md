@@ -6,6 +6,7 @@
 - **Historia de Usuario (Valor):** HU-03 - *Como administrador, quiero registrar y ajustar el stock de mis productos para evitar vender artículos agotados.*
 - **Evidencia y Necesidad:** Derivado de P01 (Ventas de artículos sin bodega) → Satisface N-05 (Mantener control exacto del stock).
 - **Responsable de Aclarar:** Rodrigo Bertolini
+- **Estado Actual:** **Implementado y estabilizado** (Incrementos 1 y 2; protegido en suite `--group=regresion`).
 
 ## 2. Alcance
 - **Incluye:** 

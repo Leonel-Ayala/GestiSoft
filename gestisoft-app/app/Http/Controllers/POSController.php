@@ -21,19 +21,29 @@ class POSController extends Controller
             ->where('user_id', auth()->id())
             ->first();
 
-        return Inertia::render('POS/Index', [
-            'turnoActivo' => $turno ? [
+        $turnoData = null;
+        if ($turno) {
+            $esCajero = auth()->user()->role === 'cajero';
+            $turnoData = [
                 'id' => $turno->id,
                 'monto_inicial' => $turno->monto_inicial,
                 'fecha_apertura' => $turno->fecha_apertura ? $turno->fecha_apertura->format('H:i d/m/Y') : null,
-                'ventas_efectivo' => $turno->monto_ventas_efectivo,
                 'ventas_debito' => $turno->monto_ventas_debito,
                 'ventas_credito' => $turno->monto_ventas_credito,
                 'ventas_tarjeta' => $turno->monto_ventas_tarjeta,
                 'ventas_transferencia' => $turno->monto_ventas_transferencia,
                 'total_ventas' => (int) $turno->ventas()->sum('total'),
-                'total_esperado' => $turno->total_esperado,
-            ] : null,
+            ];
+
+            // DEF-21 / ADR-04: Omitir efectivo en gaveta y total esperado en props del cajero mientras el turno está abierto
+            if (!$esCajero) {
+                $turnoData['ventas_efectivo'] = $turno->monto_ventas_efectivo;
+                $turnoData['total_esperado'] = $turno->total_esperado;
+            }
+        }
+
+        return Inertia::render('POS/Index', [
+            'turnoActivo' => $turnoData,
         ]);
     }
 
