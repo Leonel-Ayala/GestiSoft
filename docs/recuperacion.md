@@ -9,7 +9,8 @@ Antes de aplicar actualizaciones, migraciones o ensayos de demostración destruc
 
 ```powershell
 # Ajustar usuario y nombre de base de datos según .env (por defecto gestisoft)
-mysqldump -u root -p --single-transaction --routines --triggers gestisoft > backup_gestisoft_$(Get-Date -Format 'yyyyMMdd_HHmm').sql
+# En Windows PowerShell usar --result-file para evitar archivos UTF-16 corruptos al restaurar con '>'
+mysqldump -h 127.0.0.1 -u root -p --single-transaction --routines --triggers --result-file="backup_gestisoft_$(Get-Date -Format 'yyyyMMdd_HHmm').sql" gestisoft
 ```
 
 * **Nota de seguridad:** No almacenar archivos `.sql` con datos de sesión dentro del repositorio Git.
@@ -47,5 +48,13 @@ Esto recrea todas las tablas, los 4 comercios base (`Completos Hugo`, `Boutique 
 ---
 
 ## 4. Límites Declarados de Rollback (Código vs. Datos)
-* **Rollback de código ≠ rollback automático de datos:** Volver a un tag anterior (`git checkout v0.2.0-rc3`) revierte controladores y vistas React, pero **no deshace** filas ya insertadas ni alteraciones de esquema si existieran migraciones nuevas. En `v1.0.0-rc1` no se agregaron nuevas migraciones respecto a `v0.2.0-rc3`, lo que minimiza el riesgo de incompatibilidad de esquema.
+* **Rollback de código ≠ rollback automático de datos:** Volver a un tag anterior (`git checkout v0.2.0-rc3`) revierte controladores y vistas React, pero **no deshace** cambios de esquema ni filas insertadas por migraciones posteriores. Respecto a `v0.2.0-rc3`, la entrega candidata `v1.0.0-rc1` incorporó la migración [`2026_12_08_203000_create_retiros_caja_and_add_lock_version_to_turnos_caja.php`](../gestisoft-app/database/migrations/2026_12_08_203000_create_retiros_caja_and_add_lock_version_to_turnos_caja.php) (tabla `retiros_caja` y columnas `monto_retiros` / `lock_version` en `turnos_caja`). En consecuencia, antes de revertir a `v0.2.0-rc3` se debe restaurar el `mysqldump` previo o ejecutar `php artisan migrate:rollback --step=1` asumiendo la pérdida irreversible de la tabla `retiros_caja` y de los campos `monto_retiros` y `lock_version`.
 * **Inmutabilidad financiera (`ADR-04` / `ADR-05`):** Por diseño de auditoría, un `TurnoCaja` cerrado no puede reabrirse ni recalcularse, y los productos eliminados mediante `SoftDeletes` conservan su historial en `movimiento_stocks` y `venta_detalles`.
+
+---
+
+## 5. Evidencia de Ensayo Real de Respaldo y Recuperación (Verificado)
+Ensayo no destructivo ejecutado en entorno local (`MySQL 8.4.3`, PHP `8.5.12`) previo al cierre de Semana 16:
+1. **Generación de snapshot UTF-8:** `mysqldump --single-transaction --routines --triggers --result-file=drill_backup.sql gestisoft` generó un respaldo consistente de `246.607` bytes (`0` errores).
+2. **Restauración y validación en base temporal (`gestisoft_recovery_drill`):** Se restauraron `16` tablas (`5` negocios, `11` usuarios, `50` productos, `757` movimientos de Kardex, `203` turnos de caja, `6` retiros, `453` ventas y `732` detalles de venta), comprobando **`0` desfases** en el invariante `Product.stock == SUM(MovimientoStock.diferencia)`.
+3. **Limpieza:** La base temporal y el archivo `.sql` fueron eliminados tras confirmar la integridad contable.

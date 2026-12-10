@@ -48,14 +48,20 @@ Método: *Laravel Kernel Request Dispatcher (In-Process Benchmark)* contra **MyS
 
 *Limitación declarada:* La medición HTTP loopback complementa la medición interna de Kernel con el costo real del servidor HTTP, sesiones y CSRF, aunque sigue ejecutándose en localhost sin latencia de red WAN ni renderizado del navegador cliente.
 
+### 2.3 Comprobación Verificable de Accesibilidad y Ergonomía (`RNF-ACC-01`)
+Inspección estática y funcional sobre `gestisoft-app/resources/js/`:
+* **Operación 100% por teclado en mostrador:** El POS soporta el ciclo completo sin ratón mediante `14` indicadores `<kbd>` explícitos (`F2` abrir caja, `F4` buscar SKU, `Enter` agregar/confirmar, `F6` reimprimir última boleta, `F7` retiro con autorización Admin, `F8` cobrar, `F9` arqueo ciego, `P`/`Enter` imprimir boleta térmica y `Esc` cancelar/cerrar), conservando `autofocus` al cerrar modales.
+* **Semántica ARIA y lectores de pantalla:** `39` etiquetas `<label htmlFor>` vinculadas, `7` atributos `aria-label`, `5` alertas con `role="alert"` (`2` regiones `aria-live`), diálogo modal accesible (`role="dialog"`, `aria-modal="true"`) y `79` formatos `tabular-nums` para lectura numérica alineada de montos.
+* **Contraste y estado no dependiente solo del color:** Estados críticos (descuadre faltante/sobrante, alertas de stock en Dashboard, errores de autorización) acompañan el código cromático con iconografía y texto descriptivo explícito.
+
 ---
 
 ## 3. Verificación de Seguridad Pre-Liberación
 
 | Control | Riesgo Cubierto | Verificación Ejecutada | Estado |
 | :--- | :--- | :--- | :---: |
-| **Aislamiento Multi-Tenant (`HasNegocio` + `JOIN ventas.negocio_id`)** | `RSK-01`, `RSK-10` | `MultiTenantSecurityTest`, `DashboardTest::test_dashboard_aislamiento_multitenant_estricto` | **Verde** |
-| **RBAC y Redirección de Cajero (`CheckRole`)** | `RSK-04` | `RoleSecurityTest`, `DashboardTest::test_cajero_es_redirigido_desde_dashboard_a_pos` | **Verde** |
+| **Aislamiento Multi-Tenant (`HasNegocio` + `JOIN ventas.negocio_id`)** | `RSK-01`, `RSK-10` | `MultiTenantSecurityTest`, `DashboardTest::test_dashboard_aislamiento_multitenant_estricto`, `BoletaTermicaTest` | **Verde** |
+| **RBAC y Autorización Manager Override (`CheckRole` + `RateLimiter`)** | `RSK-04`, `RSK-16` | `RoleSecurityTest`, `RetiroCajaAndLockTest` (`403` sin autorización Admin / `429` fuerza bruta) | **Verde** |
 | **Confianza Cero en Precios POS (`ADR-03`)** | `RSK-11` | `POSTest::test_venta_ignora_precio_enviado_por_cliente` | **Verde** |
 | **Arqueo Ciego API/Props (`DEF-21` / `ADR-04`)** | `RSK-08` | `CajaTurnoSecurityTest::test_cajero_no_puede_ver_resumen_de_su_propio_turno_abierto_por_arqueo_ciego` | **Verde** |
 | **Privacidad Props Inertia (`SPIKE-02`)** | `RSK-14` | `RoleSecurityTest::test_inertia_no_comparte_campos_sensibles` | **Verde** |

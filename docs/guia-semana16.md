@@ -130,8 +130,8 @@
 | **AC-10** | Top 5 productos más vendidos y totales del periodo en Dashboard (`RF-12`, `RF-13`). | Integración Inertia + DB | `DashboardTest::test_admin_ve_top_5_productos_y_totales_consolidados` — **Aprobado** |
 | **AC-11** | Estado vacío `"No hay datos suficientes"` sin renderizar gráficos (`RF-13`). | Integración Inertia | `DashboardTest::test_admin_ve_estado_vacio_sin_ventas` — **Aprobado** |
 | **AC-SEC-01** | Aislamiento estricto multi-tenant en inventario, caja y Dashboard (`RSK-01`). | Integración multi-tenant | `MultiTenantSecurityTest` + `DashboardTest::test_dashboard_aislamiento_multitenant_estricto` — **Aprobado** |
-| **AC-CAJA-01..09** | Apertura, bloqueo POS sin caja, arqueo ciego, descuadres y concurrencia (`PBI-03`). | Integración + DB Lock | `TurnoCajaTest` + `CajaTurnoSecurityTest` — **Aprobado** |
-| **AC-03..09 / KARDEX** | Venta POS con precios de servidor, stock suficiente y Kardex inmutable (`PBI-01`, `PBI-02`, `PBI-04`). | Integración transaccional | `POSTest` + `InventoryTest` + `RoleSecurityTest` — **Aprobado** |
+| **AC-CAJA-01..11** | Apertura, bloqueo POS sin caja, retiros con autorización Admin (`F7` / `/cajas`), `lock_version` (`409`), arqueo ciego y descuadres (`PBI-03`). | Integración + DB Lock + Manager Override | `TurnoCajaTest` + `CajaTurnoSecurityTest` + `RetiroCajaAndLockTest` — **Aprobado** |
+| **AC-03..09 / KARDEX** | Venta POS con precios de servidor, boleta térmica `58/80 mm` (`F6`), stock suficiente y Kardex inmutable (`FK MySQL 8`). | Integración transaccional + `mysql-staging` | `POSTest` + `BoletaTermicaTest` + `InventoryTest` + `MysqlReferentialIntegrityTest` + `RoleSecurityTest` — **Aprobado** |
 
 ---
 
@@ -142,8 +142,8 @@
 | **Aislamiento Multi-Tenant** | Fuga entre comercios | `MultiTenantSecurityTest` | **Verde** (`--group=regresion`) |
 | **Control RBAC y Redirección Cajero** | Acceso de cajero a `/dashboard` o `/users` | `RoleSecurityTest` + `DashboardTest` | **Verde** (`24 passed` + `DashboardTest`) |
 | **Integridad Precios y Stock POS** | Manipulación de precios o sobreventa | `POSTest` (`ADR-03`, `DEF-12`, `DEF-13`) | **Verde** (`--group=regresion`) |
-| **Inmutabilidad Kardex y SoftDeletes** | Pérdida de historial al borrar productos | `InventoryTest` (`ADR-05`, `ADR-07`) | **Verde** (`--group=regresion`) |
-| **Arqueo Ciego API/Props** | Exposición de saldo esperado al cajero | `CajaTurnoSecurityTest` (`DEF-21`) | **Verde** (`CajaTurnoSecurityTest.php`) |
+| **Inmutabilidad Kardex y SoftDeletes** | Pérdida de historial al borrar productos o vender | `InventoryTest` + `MysqlReferentialIntegrityTest` + `DashboardTest` (`ADR-05`, `ADR-07`) | **Verde** (`--group=regresion` + `mysql:8.0`) |
+| **Arqueo Ciego y Boletas API/Props** | Exposición de saldo esperado al cajero | `CajaTurnoSecurityTest` + `RetiroCajaAndLockTest` + `BoletaTermicaTest` (`DEF-21`, `ADR-04`) | **Verde** (`HTTP 403` protegido) |
 
 ---
 
@@ -205,8 +205,8 @@ Detalle completo en [`docs/despliegue.md`](despliegue.md):
 2. `cd gestisoft-app` y ejecutar `composer install --no-interaction --prefer-dist`.
 3. `npm install --legacy-peer-deps && npm run build`.
 4. Copiar `.env.example` a `.env`, configurar `DB_*`, `APP_TIMEZONE=America/Santiago`, `APP_DEBUG=false` y ejecutar `php artisan key:generate`.
-5. Ejecutar `php artisan migrate --seed` (crea esquema + 4 comercios + historial `Completa Hugo` y `PokéStore`).
-6. Ejecutar `php artisan test` (`100 passed`).
+5. Ejecutar `php artisan migrate --seed` (crea esquema + 4 comercios + historial `Completos Hugo` y `PokéStore`).
+6. Ejecutar `php artisan test` (`104 passed`, `610 assertions`).
 7. Iniciar `php artisan serve` y comprobar `GET http://127.0.0.1:8000/up` (`HTTP 200`).
 8. Verificar login en `/login` con `hugo@gmail.com` (`AC-10`) y `helados@gestisoft.cl` (`AC-11`).
 
@@ -229,8 +229,8 @@ Detalle completo en [`docs/despliegue.md`](despliegue.md):
 | Elemento | Valor / Acción | Comprobación |
 | :--- | :--- | :--- |
 | **Identificador Candidato** | `v1.0.0-rc1` (Tag final `v1.0.0` tras `TRF` en Semana 17) | `NOTAS-VERSION.md` |
-| **Alcance** | `PBI-01` (Inventario), `PBI-02` (POS), `PBI-03` (Cajas), `PBI-04` (Usuarios), `PBI-05` (Dashboard) | `producto/backlog/` |
-| **Correcciones de cierre** | `DEF-20` (Seed limpio), `DEF-21` (Arqueo ciego API/Props) | `SeederReproducibilityTest`, `CajaTurnoSecurityTest` |
+| **Alcance** | `PBI-01` (Inventario), `PBI-02` (POS + Boleta Térmica), `PBI-03` (Cajas + Retiros Admin `F7`), `PBI-04` (Usuarios), `PBI-05` (Dashboard) | `producto/backlog/` |
+| **Correcciones de cierre** | `DEF-14` (`lock_version`), `DEF-18` (FK MySQL 8), `DEF-20` (Seed limpio), `DEF-21` (Arqueo ciego API) | `RetiroCajaAndLockTest`, `MysqlReferentialIntegrityTest`, `SeederReproducibilityTest`, `CajaTurnoSecurityTest` |
 | **Limitaciones** | Entorno académico controlado, sin SII/pasarelas, rollback de datos limitado | [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) |
 | **Estado actual** | Candidata (`RC1`) verificada técnicamente; pendiente `TRF-01`–`TRF-05` en S17 | Sección 7 (`GATE-06`) |
 
@@ -308,6 +308,8 @@ Matriz completa validada automáticamente con `php scripts/validar-trazabilidad.
 
 ## 25. Evidencia Grupal e Individual
 
+Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bitacoras/semana-16/`](../bitacoras/semana-16/): [`leonel-ayala.md`](../bitacoras/semana-16/leonel-ayala.md), [`alan-troncoso.md`](../bitacoras/semana-16/alan-troncoso.md), [`luis-barrios.md`](../bitacoras/semana-16/luis-barrios.md) y [`rodrigo-bertolini.md`](../bitacoras/semana-16/rodrigo-bertolini.md).
+
 | Integrante | Aporte Significativo / Revisión | Efecto | Evidencia | Aprendizaje |
 | :--- | :--- | :--- | :--- | :--- |
 | **Leonel Ayala** | Backend `DashboardController`, corrección `DEF-20`, seeder multi-mes, `despliegue.md`, `recuperacion.md`. | Analítica portable SQLite/MySQL y despliegue limpio reproducible con Kardex íntegro. | `DashboardController.php`, `DemoVentasHistoricasSeeder.php`, `SeederReproducibilityTest.php` | Diferencias de portabilidad SQL, invariantes en seeders y límites de rollback. |
@@ -336,11 +338,11 @@ Matriz completa validada automáticamente con `php scripts/validar-trazabilidad.
 | :---: | :--- | :--- | :--- |
 | **1** | Problema, valor transferible, feedback S15 y decisiones de alcance final (`v1.0.0`). | `NOTAS-VERSION.md` y [`docs/guia-semana16.md`](guia-semana16.md) | Rodrigo Bertolini |
 | **2** | Identidad exacta de versión, entorno desplegado limpio y salud operativa (`/up`). | Tag `v1.0.0`, `git describe --tags`, `/up` (`200`) y `docs/despliegue.md` | Leonel Ayala |
-| **3** | Recorrido completo en vivo: apertura caja (`F2`), venta POS por teclado (`F4`, `F8`), arqueo ciego (`F9`) y acta. | Operación en vivo `/pos` y `/cajas` | Luis Barrios |
+| **3** | Recorrido completo en vivo: apertura caja (`F2`), venta POS por teclado (`F4`, `F8`), boleta térmica `58/80 mm` (`F6`), retiro con *Manager Override* (`F7`), arqueo ciego (`F9`) y acta. | Operación en vivo `/pos` y `/cajas` | Luis Barrios |
 | **4** | Demostración en vivo de `PBI-05`: Dashboard (`hugo@gmail.com` — Top 5, ABC, Combos, Horarios) + Estado Vacío (`helados@gestisoft.cl`). | `/dashboard` (`AC-10` y `AC-11`) | Luis Barrios & Rodrigo Bertolini |
 | **5** | Casos borde y seguridad: intento de acceso de cajero a `/dashboard`/`/cajas`, `DEF-21` arqueo ciego API y precios manipulados. | `HTTP 403` / redirección y tests | Alan Troncoso |
 | **6** | Pruebas automatizadas, regresión, CI y atributos medibles ($p95$ bajo umbral). | `php artisan test`, `validar-trazabilidad.php` y `reporte-calidad-latencia.md` | Alan Troncoso |
-| **7** | Transferencia independiente (`TRF-01`–`TRF-05`), recuperación (`recuperacion.md`), riesgos residuales y decisión `Go`. | `lista-transferencia.md` + Anexo D | Leonel Ayala & Rodrigo Bertolini |
+| **7** | Transferencia independiente (`TRF-01`–`TRF-05`), escenario de falla/observabilidad (`/up`, `laravel.log`, `recuperacion.md`), riesgos residuales y decisión `Go`. | `lista-transferencia.md` + Anexo D | Leonel Ayala & Rodrigo Bertolini |
 | **8** | Defensa técnica individual autónoma sobre el producto completo. | Preguntas directas del equipo docente | Cada integrante |
 
 ---

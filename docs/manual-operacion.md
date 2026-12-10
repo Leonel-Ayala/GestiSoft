@@ -39,3 +39,15 @@ Guía para detectar fallas, interpretar señales observables, revisar logs y man
 | **Sesión o token CSRF expirado (`419`)** | Formulario devuelve `419 Page Expired`. | Cambio de `APP_KEY` o sesión caducada tras largo reposo. | Recargar página `/login`; si persiste limpiar caché de sesión (`php artisan config:clear; php artisan cache:clear`). |
 | **Datos demo desactualizados o turno abierto bloqueante** | Cajero bloqueado o métricas de prueba alteradas durante ensayos. | Turno dejado abierto o ventas de prueba manuales. | Cerrar turno con `F9` o restaurar dataset limpio siguiendo [`docs/recuperacion.md`](recuperacion.md). |
 | **Desfase horario en boletas o Dashboard** | Horarios de venta desplazados respecto a hora local chilena. | `APP_TIMEZONE` modificado en `.env`. | Asegurar `APP_TIMEZONE=America/Santiago` en `.env` y ejecutar `php artisan config:clear`. |
+
+---
+
+## 4. Evidencia de Escenario de Falla, Observabilidad y Recuperación (Verificado)
+1. **Observabilidad de aplicación y logs:**
+   * `GET http://127.0.0.1:8000/up` respondió **`HTTP 200 OK`** validando arranque del kernel HTTP.
+   * Existencia y trazado en `gestisoft-app/storage/logs/laravel.log` verificado, con `APP_DEBUG=false` documentado para demostración.
+2. **Simulación controlada de caída de base de datos (escenario de falla):**
+   * Con el servicio MySQL en puerto `3306` detenido, `php artisan migrate:status` registró la excepción diagnóstica `Illuminate\Database\QueryException: SQLSTATE[HY000] [2002]` (`ExitCode = 1`), exactamente la señal prevista en la tabla de incidentes.
+3. **Recuperación del servicio e integridad tras restauración:**
+   * Al reactivar MySQL (`127.0.0.1:3306`), `php artisan migrate:status` confirmó las `19` migraciones en estado `Ran` (`ExitCode = 0`).
+   * Adicionalmente, la restauración de respaldo `mysqldump` (`246.607` bytes) en una base temporal verificó `16` tablas y **`0` desfases** de Kardex (`docs/recuperacion.md`, Sección 5).
