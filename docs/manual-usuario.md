@@ -25,7 +25,7 @@ Guía práctica para **Administradores (Dueños de Local)** y **Cajeros de Mostr
 | **`F4`** | Enfocar inmediatamente el buscador de SKU o nombre del producto. |
 | **`Enter`** | Agregar producto por SKU exacto o confirmar selección del listado. |
 | **`F6`** | Abrir vista previa e impresión de la **Última Boleta Térmica** emitida en el turno activo. |
-| **`F7`** | *(Solo Administrador)* Abrir modal **Retiro Parcial de Efectivo** con motivo obligatorio cuando el turno está abierto. |
+| **`F7`** | Abrir modal **Retiro Parcial de Efectivo** con motivo obligatorio cuando el turno está abierto (exige credenciales de Administrador si opera un cajero). |
 | **`F8`** | Abrir modal **Cobrar e Imprimir Ticket** (con productos en el carro). |
 | **`F9`** | Abrir modal **Cerrar Caja / Arqueo** ciego (cuando el turno está abierto). |
 | **`Esc`** | Cerrar el modal o menú desplegable activo sin perder el foco. |
@@ -38,10 +38,12 @@ Guía práctica para **Administradores (Dueños de Local)** y **Cajeros de Mostr
 2. Desde el comprobante puede presionar **`Enter`** o **`P`** para enviarlo a impresora térmica / PDF vía diálogo del sistema, o **`Esc`** para continuar vendiendo.
 3. Si necesita reimprimir el último comprobante entregado al cliente en el turno abierto, presione **`F6`** o el botón **Última Boleta (F6)**. *Por política de arqueo ciego, el cajero solo accede al último ticket de su turno; los administradores pueden reimprimir cualquier boleta histórica desde **Cajas** → **Ver Boletas** → **Imprimir Boleta**.*
 
-### 2.4 Retiros Parciales de Efectivo (`F7` o desde `/cajas` — Exclusivo Administrador)
-1. **Solo un usuario con rol Administrador** tiene autoridad para retirar dinero de la gaveta (el cajero no visualiza ni puede ejecutar retiros, recibiendo acceso denegado en servidor si lo intenta).
-2. Siempre debe existir un **turno de caja abierto**: el Administrador puede hacerlo en su turno del POS presionando **`F7`**, o sobre el turno abierto de cualquier cajero desde **Cajas (`/cajas`)** → **Retirar** / **Registrar Retiro de Gaveta**.
-3. Ingrese el **monto retirado** (en CLP) y un **motivo obligatorio** (por ejemplo: *Compra de hielo*, *Pago proveedor menor* o *Retiro de seguridad*). El sistema valida que existan fondos suficientes sin revelar el saldo esperado cuando no corresponde (`ADR-04`) y verifica la versión del turno para evitar conflictos concurrentes.
+### 2.4 Retiros Parciales de Efectivo (`F7` o desde `/cajas` — Autorización de Administrador)
+1. Siempre debe existir un **turno de caja abierto**.
+2. **En el POS (`F7`):** presione **`F7`** o haga clic en **Retiro Efectivo (F7)**, ingrese el **monto retirado** (CLP) y el **motivo obligatorio** (ej. *Pago proveedor menor*, *Retiro a caja fuerte*).
+   * Si la sesión abierta es de un **Administrador**, se registra directamente.
+   * Si la sesión abierta es de un **Cajero**, el modal solicita en ese instante el **Correo y Contraseña de un Administrador del mismo comercio** para autorizar la salida sin cerrar el turno ni perder el carrito. La auditoría deja registrado al Administrador como responsable.
+3. **Desde Cajas (`/cajas`):** el Administrador también puede retirar en todo momento desde la fila de cualquier turno abierto (**Retirar** / **Registrar Retiro de Gaveta**). El sistema impide retirar sin fondos suficientes sin revelar el saldo esperado al cajero (`ADR-04`).
 
 ### 2.5 Cierre de Caja mediante Arqueo Ciego (`F9`)
 1. Presione **`F9`** o haga clic en **Cerrar Caja / Arqueo**.
