@@ -6,7 +6,7 @@
 - **Historia de Usuario (Valor):** HU-01 - *Como cajero, quiero ingresar productos mediante SKU y calcular el vuelto automáticamente para atender velozmente en hora punta.*
 - **Evidencia y Necesidad:** Derivado de O01 (Demoras en el mostrador por navegación) → Satisface N-02 (Ingresar artículos rápidamente).
 - **Responsable de Aclarar:** Leonel Ayala
-- **Estado Actual:** **Implementado y estabilizado** (Incrementos 1 y 2; protegido en suite `--group=regresion` y `ADR-03`).
+- **Estado Actual:** **Implementado y completado** (Incrementos 1 y 2 + emisión y reimpresión de boleta térmica `58 mm` / `80 mm` en Incremento 3; protegido en suite `--group=regresion`, `BoletaTermicaTest` y `ADR-03`).
 
 ## 2. Alcance
 - **Incluye:** 
@@ -14,8 +14,9 @@
   - Listar ítems y sumar cantidades de productos repetidos.
   - Validación en tiempo real del stock disponible.
   - Cálculo de vuelto automático.
+  - **Comprobante de venta térmico profesional (`58 mm` y `80 mm`):** emisión automática opcional tras cobrar en el POS, código de verificación tipo código de barras SVG, desglose tributario (Neto, IVA 19%, Total) calculado exclusivamente en servidor (`ADR-03`), reimpresión de la última boleta del turno activo mediante atajo **`F6`** (protegiendo el arqueo ciego `ADR-04` al impedir que el cajero enumere ventas previas) y reimpresión histórica administrativa en `/cajas` (*Ver Boletas*).
 - **No Incluye:** 
-  - Conexión con impresoras térmicas para boletas.
+  - Integración fiscal directa de Documento Tributario Electrónico (DTE) con el Servicio de Impuestos Internos (SII) ni controladores físicos propietarios ESC/POS.
   - Integración con dispositivos de pago Transbank.
 
 ## 3. Requisitos y Aceptación

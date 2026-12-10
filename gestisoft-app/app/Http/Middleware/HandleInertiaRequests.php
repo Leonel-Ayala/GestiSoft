@@ -34,6 +34,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'negocio_id']),
             ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'resumenCierre' => fn () => $request->session()->get('resumenCierre'),
+                'ultimaBoleta' => fn () => $request->session()->get('ultimaBoleta'),
+            ],
         ];
     }
 }

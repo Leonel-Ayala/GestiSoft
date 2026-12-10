@@ -9,6 +9,8 @@ use App\Models\Venta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 
 class CajaController extends Controller
@@ -115,27 +117,76 @@ class CajaController extends Controller
     }
 
     /**
-     * Registro transaccional de retiro parcial de efectivo durante el turno (drop de seguridad / gasto menor).
+     * Registro transaccional de retiro parcial de efectivo durante el turno.
+     * Exclusivo del Administrador o del cajero mediante autorización presencial de Administrador (Manager Override).
      */
     public function retirar(Request $request)
     {
         $validated = $request->validate([
             'monto' => 'required|integer|min:1',
             'motivo' => 'required|string|min:3|max:255',
+            'turno_caja_id' => 'nullable|integer',
             'lock_version' => 'nullable|integer|min:1',
+            'admin_email' => 'nullable|email',
+            'admin_password' => 'nullable|string',
         ], [
             'monto.required' => 'Debe ingresar el monto a retirar de la gaveta.',
             'monto.integer' => 'El monto del retiro debe ser un número entero.',
             'monto.min' => 'El monto del retiro debe ser mayor a $0.',
             'motivo.required' => 'Debe indicar el motivo del retiro de efectivo.',
             'motivo.min' => 'El motivo del retiro debe tener al menos 3 caracteres.',
+            'admin_email.email' => 'El correo del Administrador autorizador no tiene un formato válido.',
         ]);
 
-        return DB::transaction(function () use ($validated, $request) {
-            $turno = TurnoCaja::abierto()
-                ->where('user_id', Auth::id())
-                ->lockForUpdate()
+        $usuarioActual = Auth::user();
+        $autorizador = $usuarioActual;
+
+        if ($usuarioActual->role !== 'admin') {
+            if (empty($validated['admin_email']) || empty($validated['admin_password'])) {
+                $msg = 'Se requiere autorización de un Administrador del negocio para registrar un retiro de efectivo.';
+                return $request->wantsJson()
+                    ? response()->json(['error' => $msg], 403)
+                    : abort(403, $msg);
+            }
+
+            $rateKey = 'retiro-admin-override:' . $usuarioActual->id . '|' . $request->ip();
+            if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+                $msg = 'Demasiados intentos fallidos de autorización. Intente nuevamente en un minuto.';
+                return $request->wantsJson()
+                    ? response()->json(['error' => $msg], 429)
+                    : back()->withErrors(['retiro' => $msg]);
+            }
+
+            $admin = User::where('email', trim($validated['admin_email']))
+                ->where('negocio_id', $usuarioActual->negocio_id)
+                ->where('role', 'admin')
                 ->first();
+
+            if (!$admin || !Hash::check($validated['admin_password'], $admin->password)) {
+                RateLimiter::hit($rateKey, 60);
+                $msg = 'Credenciales de Administrador inválidas para este comercio.';
+                if ($request->wantsJson()) {
+                    return response()->json(['error' => $msg], 403);
+                }
+                return back()->withErrors(['retiro' => $msg]);
+            }
+
+            RateLimiter::clear($rateKey);
+            $autorizador = $admin;
+        }
+
+        return DB::transaction(function () use ($validated, $request, $usuarioActual, $autorizador) {
+            if ($usuarioActual->role === 'admin' && !empty($validated['turno_caja_id'])) {
+                $turno = TurnoCaja::abierto()
+                    ->whereKey((int) $validated['turno_caja_id'])
+                    ->lockForUpdate()
+                    ->first();
+            } else {
+                $turno = TurnoCaja::abierto()
+                    ->where('user_id', $usuarioActual->id)
+                    ->lockForUpdate()
+                    ->first();
+            }
 
             if (!$turno) {
                 if ($request->wantsJson()) {
@@ -156,7 +207,7 @@ class CajaController extends Controller
 
             $montoRetiro = (int) $validated['monto'];
             if ($montoRetiro > (int) $turno->total_esperado) {
-                // ADR-04: Nunca exponer total_esperado en el mensaje de error al cajero
+                // ADR-04: Nunca exponer total_esperado en el mensaje de error
                 $msg = 'Fondos en efectivo insuficientes en gaveta para realizar este retiro.';
                 return $request->wantsJson()
                     ? response()->json(['error' => $msg], 422)
@@ -165,7 +216,7 @@ class CajaController extends Controller
 
             $retiro = RetiroCaja::create([
                 'turno_caja_id' => $turno->id,
-                'user_id' => Auth::id(),
+                'user_id' => $autorizador->id,
                 'monto' => $montoRetiro,
                 'motivo' => trim($validated['motivo']),
             ]);
@@ -178,6 +229,7 @@ class CajaController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Retiro de efectivo registrado exitosamente.',
+                    'autorizado_por' => $autorizador->name,
                     'retiro' => [
                         'id' => $retiro->id,
                         'monto' => $retiro->monto,
@@ -188,9 +240,13 @@ class CajaController extends Controller
                 ]);
             }
 
-            return redirect()->route('pos.index')->with(
+            $sufijo = $usuarioActual->id !== $autorizador->id
+                ? ' (autorizado por ' . $autorizador->name . ')'
+                : '';
+
+            return redirect()->back()->with(
                 'success',
-                'Retiro de $' . number_format($montoRetiro, 0, ',', '.') . ' registrado exitosamente.'
+                'Retiro de $' . number_format($montoRetiro, 0, ',', '.') . ' registrado exitosamente' . $sufijo . '.'
             );
         }, 3);
     }
@@ -394,7 +450,7 @@ class CajaController extends Controller
         $turno = TurnoCaja::with(['user.negocio', 'negocio'])->findOrFail($id);
 
         $ventas = Venta::where('turno_caja_id', $id)
-            ->with(['detalles', 'user'])
+            ->with(['detalles.product' => fn ($q) => $q->withTrashed(), 'user'])
             ->latest('created_at')
             ->get();
 
@@ -446,6 +502,7 @@ class CajaController extends Controller
                 'user' => $turno->user ? ['id' => $turno->user->id, 'name' => $turno->user->name] : null,
                 'negocio_nombre' => $negocioNombre,
                 'estado' => $turno->estado,
+                'lock_version' => (int) ($turno->lock_version ?? 1),
                 'monto_inicial' => $turno->monto_inicial,
                 'monto_ventas_efectivo' => $ventasEfectivo,
                 'monto_ventas_debito' => $ventasDebito,
@@ -479,9 +536,20 @@ class CajaController extends Controller
                     $normalizado = $v->payment_method ?: 'Efectivo';
                 }
 
+                $fechaVenta = $v->created_at ?? now();
+                $totalArticulos = (int) $v->detalles->sum('quantity');
+
                 return [
                     'id' => $v->id,
-                    'hora' => $v->created_at->format('H:i:s d/m/Y'),
+                    'folio' => str_pad((string) $v->id, 6, '0', STR_PAD_LEFT),
+                    'codigo_verificacion' => 'GS-'
+                        . str_pad((string) $v->negocio_id, 2, '0', STR_PAD_LEFT)
+                        . '-'
+                        . str_pad((string) $v->id, 6, '0', STR_PAD_LEFT),
+                    'fecha' => $fechaVenta->format('d/m/Y'),
+                    'hora' => $fechaVenta->format('H:i:s d/m/Y'),
+                    'hora_corta' => $fechaVenta->format('H:i:s'),
+                    'fecha_hora' => $fechaVenta->format('d/m/Y H:i:s'),
                     'payment_method' => $v->payment_method,
                     'payment_method_normalized' => $normalizado,
                     'total' => $v->total,
@@ -489,10 +557,12 @@ class CajaController extends Controller
                     'iva' => $v->iva,
                     'amount_received' => $v->amount_received,
                     'change' => $v->change,
+                    'total_articulos' => $totalArticulos,
                     'cajero' => $v->user ? $v->user->name : 'N/A',
                     'detalles' => $v->detalles->map(function ($d) {
                         return [
                             'id' => $d->id,
+                            'sku' => $d->product?->sku ?? 'S/N',
                             'product_name' => $d->product_name,
                             'quantity' => $d->quantity,
                             'price' => $d->price,

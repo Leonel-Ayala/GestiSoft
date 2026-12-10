@@ -12,7 +12,7 @@
   - Apertura de turno con fondo inicial en gaveta (`monto_inicial`).
   - Bloqueo obligatorio del POS si la caja se encuentra cerrada (`HTTP 422`).
   - Vinculación atómica y serializada de cada venta al turno activo del cajero.
-  - **Retiros parciales de efectivo durante el turno (atajo `F7`):** registro auditable en `retiros_caja` (`POST /caja/retirar`) con motivo obligatorio, actualización atómica de `turnos_caja.monto_retiros` y descuento en `total_esperado = monto_inicial + ventas_efectivo - monto_retiros`, protegiendo el arqueo ciego ante retiros excesivos (`ADR-04`).
+  - **Retiros parciales de efectivo durante el turno (exclusivo Administrador / Manager Override en POS):** registro auditable en `retiros_caja` (`POST /caja/retirar`) autorizado directamente por un `admin` desde `/cajas` o `/pos` (`F7`), o desde el POS del `cajero` ingresando **correo y contraseña de un Administrador del mismo comercio** (rechazando con `HTTP 403` sin credenciales válidas, con `RateLimiter` ante fuerza bruta, y con `HTTP 422` si no existe turno abierto), registrando al Administrador como responsable y descontando de `total_esperado = monto_inicial + ventas_efectivo - monto_retiros` (`ADR-04`).
   - **Control de concurrencia optimista (`lock_version`):** versionado en `turnos_caja` verificado en retiros y cierres para rechazar operaciones sobre estados obsoletos con `HTTP 409 Conflict` (`DEF-14`).
   - Cierre de caja mediante **Arqueo Ciego**: el cajero declara únicamente el efectivo físico contado sin acceso visual al saldo acumulado.
   - Cálculo automático e inmutable de la diferencia o descuadre (`monto_declarado - total_esperado`) en base de datos.

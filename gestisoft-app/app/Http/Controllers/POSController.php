@@ -22,6 +22,7 @@ class POSController extends Controller
             ->first();
 
         $turnoData = null;
+        $ultimaBoletaTurno = null;
         if ($turno) {
             $esCajero = auth()->user()->role === 'cajero';
             $turnoData = [
@@ -42,10 +43,21 @@ class POSController extends Controller
                 $turnoData['ventas_efectivo'] = $turno->monto_ventas_efectivo;
                 $turnoData['total_esperado'] = $turno->total_esperado;
             }
+
+            $ultimaVenta = Venta::where('turno_caja_id', $turno->id)
+                ->where('user_id', auth()->id())
+                ->with(['detalles.product' => fn ($q) => $q->withTrashed(), 'user', 'negocio'])
+                ->latest('id')
+                ->first();
+
+            if ($ultimaVenta) {
+                $ultimaBoletaTurno = self::formatBoleta($ultimaVenta);
+            }
         }
 
         return Inertia::render('POS/Index', [
             'turnoActivo' => $turnoData,
+            'ultimaBoletaTurno' => $ultimaBoletaTurno,
         ]);
     }
 
@@ -191,11 +203,94 @@ class POSController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Venta procesada exitosamente.');
+            return redirect()->back()->with([
+                'success' => 'Venta procesada exitosamente.',
+                'ultimaBoleta' => self::formatBoleta($venta),
+            ]);
 
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['checkout' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Devuelve el comprobante estructurado de una venta para impresión/reimpresión térmica.
+     * Por política de arqueo ciego (ADR-04 / DEF-21), un cajero solo puede consultar la última boleta de su turno activo.
+     */
+    public function boleta(int $id)
+    {
+        $venta = Venta::with(['detalles.product' => fn ($q) => $q->withTrashed(), 'user', 'negocio'])
+            ->findOrFail($id);
+
+        if (auth()->user()->role === 'cajero') {
+            $turnoActivo = TurnoCaja::abierto()
+                ->where('user_id', auth()->id())
+                ->first();
+
+            $ultimaId = $turnoActivo
+                ? Venta::where('turno_caja_id', $turnoActivo->id)
+                    ->where('user_id', auth()->id())
+                    ->latest('id')
+                    ->value('id')
+                : null;
+
+            if (!$ultimaId || (int) $venta->id !== (int) $ultimaId) {
+                abort(403, 'Por política de arqueo ciego, el cajero solo puede reimprimir la última boleta emitida en su turno activo.');
+            }
+        }
+
+        return response()->json([
+            'boleta' => self::formatBoleta($venta),
+        ]);
+    }
+
+    /**
+     * Formatea una Venta con sus ítems y desglose tributario para vista previa e impresión térmica (58 mm / 80 mm).
+     */
+    public static function formatBoleta(Venta $venta): array
+    {
+        $venta->loadMissing([
+            'detalles.product' => fn ($q) => $q->withTrashed(),
+            'user',
+            'negocio',
+        ]);
+
+        $fecha = $venta->created_at ?? now();
+        $items = $venta->detalles->map(function ($d) {
+            return [
+                'id' => $d->id,
+                'sku' => $d->product?->sku ?? 'S/N',
+                'name' => $d->product_name,
+                'quantity' => (int) $d->quantity,
+                'price' => (int) $d->price,
+                'subtotal' => (int) $d->subtotal,
+            ];
+        })->values()->all();
+
+        $totalArticulos = array_reduce($items, fn (int $carry, array $item) => $carry + $item['quantity'], 0);
+
+        return [
+            'id' => $venta->id,
+            'folio' => str_pad((string) $venta->id, 6, '0', STR_PAD_LEFT),
+            'codigo_verificacion' => 'GS-'
+                . str_pad((string) $venta->negocio_id, 2, '0', STR_PAD_LEFT)
+                . '-'
+                . str_pad((string) $venta->id, 6, '0', STR_PAD_LEFT),
+            'negocio_nombre' => $venta->negocio?->name ?? 'GestiSoft',
+            'turno_caja_id' => (int) $venta->turno_caja_id,
+            'cajero' => $venta->user?->name ?? 'Cajero',
+            'fecha' => $fecha->format('d/m/Y'),
+            'hora' => $fecha->format('H:i:s'),
+            'fecha_hora' => $fecha->format('d/m/Y H:i:s'),
+            'payment_method' => $venta->payment_method,
+            'neto' => (int) $venta->neto,
+            'iva' => (int) $venta->iva,
+            'total' => (int) $venta->total,
+            'amount_received' => $venta->amount_received !== null ? (int) $venta->amount_received : null,
+            'change' => $venta->change !== null ? (int) $venta->change : null,
+            'total_articulos' => $totalArticulos,
+            'items' => $items,
+        ];
     }
 }

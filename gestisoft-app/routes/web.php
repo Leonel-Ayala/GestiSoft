@@ -27,8 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/pos', [POSController::class, 'index'])->name('pos.index');
     Route::get('/pos/search', [POSController::class, 'search'])->name('pos.search');
     Route::post('/pos/checkout', [POSController::class, 'checkout'])->name('pos.checkout');
+    Route::get('/pos/boleta/{id}', [POSController::class, 'boleta'])->name('pos.boleta');
 
-    // Módulo Caja (PBI-03: Arqueo, Retiros Parciales y Cierre de Turno)
+    // Módulo Caja (PBI-03: Arqueo, Retiros con Autorización Admin y Cierre de Turno)
     Route::get('/caja/estado', [CajaController::class, 'estado'])->name('caja.estado');
     Route::post('/caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
     Route::post('/caja/retirar', [CajaController::class, 'retirar'])->name('caja.retirar');
