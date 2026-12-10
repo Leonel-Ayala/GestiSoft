@@ -115,13 +115,18 @@ class CajaController extends Controller
     }
 
     /**
-     * Registro transaccional de retiro parcial de efectivo durante el turno (drop de seguridad / gasto menor).
+     * Registro transaccional de retiro parcial de efectivo durante el turno (exclusivo para Administrador).
      */
     public function retirar(Request $request)
     {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Solo el administrador tiene autoridad para registrar retiros de efectivo.');
+        }
+
         $validated = $request->validate([
             'monto' => 'required|integer|min:1',
             'motivo' => 'required|string|min:3|max:255',
+            'turno_caja_id' => 'nullable|integer',
             'lock_version' => 'nullable|integer|min:1',
         ], [
             'monto.required' => 'Debe ingresar el monto a retirar de la gaveta.',
@@ -132,10 +137,17 @@ class CajaController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $request) {
-            $turno = TurnoCaja::abierto()
-                ->where('user_id', Auth::id())
-                ->lockForUpdate()
-                ->first();
+            if (!empty($validated['turno_caja_id'])) {
+                $turno = TurnoCaja::abierto()
+                    ->whereKey((int) $validated['turno_caja_id'])
+                    ->lockForUpdate()
+                    ->first();
+            } else {
+                $turno = TurnoCaja::abierto()
+                    ->where('user_id', Auth::id())
+                    ->lockForUpdate()
+                    ->first();
+            }
 
             if (!$turno) {
                 if ($request->wantsJson()) {
@@ -156,7 +168,7 @@ class CajaController extends Controller
 
             $montoRetiro = (int) $validated['monto'];
             if ($montoRetiro > (int) $turno->total_esperado) {
-                // ADR-04: Nunca exponer total_esperado en el mensaje de error al cajero
+                // ADR-04: Nunca exponer total_esperado en el mensaje de error
                 $msg = 'Fondos en efectivo insuficientes en gaveta para realizar este retiro.';
                 return $request->wantsJson()
                     ? response()->json(['error' => $msg], 422)
@@ -188,7 +200,7 @@ class CajaController extends Controller
                 ]);
             }
 
-            return redirect()->route('pos.index')->with(
+            return redirect()->back()->with(
                 'success',
                 'Retiro de $' . number_format($montoRetiro, 0, ',', '.') . ' registrado exitosamente.'
             );
@@ -446,6 +458,7 @@ class CajaController extends Controller
                 'user' => $turno->user ? ['id' => $turno->user->id, 'name' => $turno->user->name] : null,
                 'negocio_nombre' => $negocioNombre,
                 'estado' => $turno->estado,
+                'lock_version' => (int) ($turno->lock_version ?? 1),
                 'monto_inicial' => $turno->monto_inicial,
                 'monto_ventas_efectivo' => $ventasEfectivo,
                 'monto_ventas_debito' => $ventasDebito,

@@ -8,6 +8,7 @@ import BoletaTermicaModal from '@/Components/BoletaTermicaModal';
 export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBoletaTurno = null }) {
     const { props } = usePage();
     const { errors: pageErrors, flash } = props;
+    const esAdmin = auth.user?.role === 'admin';
 
     // Estado del Turno de Caja (PBI-03)
     const [turnoActivo, setTurnoActivo] = useState(initialTurnoActivo || null);
@@ -176,10 +177,10 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
                     setShowBoletaModal(true);
                 }
             }
-            // F7: Retiro parcial de efectivo si la caja está abierta
+            // F7: Retiro parcial de efectivo si la caja está abierta (solo Administrador)
             if (e.key === 'F7') {
                 e.preventDefault();
-                if (turnoActivo && !showRetiroModal && !showCierreModal && !showAperturaModal && !showPaymentModal && !showBoletaModal) {
+                if (esAdmin && turnoActivo && !showRetiroModal && !showCierreModal && !showAperturaModal && !showPaymentModal && !showBoletaModal) {
                     setShowRetiroModal(true);
                 }
             }
@@ -217,7 +218,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cart, showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, showBoletaModal, turnoActivo, ultimaBoleta]);
+    }, [cart, esAdmin, showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, showBoletaModal, turnoActivo, ultimaBoleta]);
 
     // Ocultar resultados de búsqueda al hacer clic fuera
     useEffect(() => {
@@ -461,9 +462,10 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
         });
     };
 
-    // Manejo de Retiro Parcial de Efectivo
+    // Manejo de Retiro Parcial de Efectivo (exclusivo Administrador)
     const handleRetirarCaja = (e) => {
         e.preventDefault();
+        if (!esAdmin || !turnoActivo) return;
         const monto = parseInt(montoRetiro);
         if (isNaN(monto) || monto <= 0) {
             setErrorMsg('El monto del retiro debe ser un número entero mayor a $0.');
@@ -566,18 +568,20 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
                                         <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-indigo-100 text-indigo-800 rounded font-mono font-bold">F6</kbd>
                                     </button>
                                 )}
-                                <button
-                                    type="button"
-                                    onClick={() => setShowRetiroModal(true)}
-                                    className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 font-semibold rounded-xl text-xs sm:text-sm shadow-xs transition-colors"
-                                    title="Registrar retiro parcial de efectivo (F7)"
-                                >
-                                    <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    <span>Retiro Efectivo</span>
-                                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-900 rounded font-mono font-bold">F7</kbd>
-                                </button>
+                                {esAdmin && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowRetiroModal(true)}
+                                        className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 font-semibold rounded-xl text-xs sm:text-sm shadow-xs transition-colors"
+                                        title="Registrar retiro parcial de efectivo (F7)"
+                                    >
+                                        <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                        </svg>
+                                        <span>Retiro Efectivo</span>
+                                        <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-900 rounded font-mono font-bold">F7</kbd>
+                                    </button>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() => setShowCierreModal(true)}
@@ -1007,10 +1011,12 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
                                         <span>Abrir Turno de Caja:</span>
                                         <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F2</kbd>
                                     </li>
-                                    <li className="flex justify-between items-center">
-                                        <span>Retiro Parcial de Efectivo:</span>
-                                        <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F7</kbd>
-                                    </li>
+                                    {esAdmin && (
+                                        <li className="flex justify-between items-center">
+                                            <span>Retiro Parcial de Efectivo:</span>
+                                            <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F7</kbd>
+                                        </li>
+                                    )}
                                     <li className="flex justify-between items-center">
                                         <span>Cerrar Turno / Arqueo:</span>
                                         <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F9</kbd>
@@ -1474,8 +1480,8 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
                 )}
             </Modal>
 
-            {/* Modal de Retiro Parcial de Efectivo (F7) */}
-            <Modal show={showRetiroModal} onClose={() => setShowRetiroModal(false)} maxWidth="md">
+            {/* Modal de Retiro Parcial de Efectivo (F7 - exclusivo Administrador) */}
+            <Modal show={esAdmin && showRetiroModal} onClose={() => setShowRetiroModal(false)} maxWidth="md">
                 <form onSubmit={handleRetirarCaja} className="p-6">
                     <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
                         <div className="p-2.5 bg-amber-100 text-amber-700 rounded-xl">

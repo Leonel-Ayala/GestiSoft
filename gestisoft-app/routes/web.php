@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
             ->only(['index', 'create', 'store', 'destroy']);
         Route::get('/cajas', [CajaController::class, 'index'])->name('cajas.index');
         Route::get('/cajas/{id}/transacciones', [CajaController::class, 'transacciones'])->name('cajas.transacciones');
+        Route::post('/caja/retirar', [CajaController::class, 'retirar'])->name('caja.retirar');
     });
 
     Route::get('/pos', [POSController::class, 'index'])->name('pos.index');
@@ -29,10 +30,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/pos/checkout', [POSController::class, 'checkout'])->name('pos.checkout');
     Route::get('/pos/boleta/{id}', [POSController::class, 'boleta'])->name('pos.boleta');
 
-    // Módulo Caja (PBI-03: Arqueo, Retiros Parciales y Cierre de Turno)
+    // Módulo Caja (PBI-03: Arqueo y Cierre de Turno)
     Route::get('/caja/estado', [CajaController::class, 'estado'])->name('caja.estado');
     Route::post('/caja/abrir', [CajaController::class, 'abrir'])->name('caja.abrir');
-    Route::post('/caja/retirar', [CajaController::class, 'retirar'])->name('caja.retirar');
     Route::post('/caja/cerrar', [CajaController::class, 'cerrar'])->name('caja.cerrar');
     Route::get('/caja/resumen/{id}', [CajaController::class, 'resumen'])->name('caja.resumen');
 

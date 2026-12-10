@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import Modal from '@/Components/Modal';
 import BoletaTermicaModal from '@/Components/BoletaTermicaModal';
 
 export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) {
@@ -18,6 +19,65 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
     const [cargandoTransacciones, setCargandoTransacciones] = useState(false);
     const [boletaExpandida, setBoletaExpandida] = useState(null);
     const [boletaSeleccionada, setBoletaSeleccionada] = useState(null);
+
+    // Estado para retiro parcial exclusivo del Administrador sobre turnos abiertos
+    const [turnoParaRetiro, setTurnoParaRetiro] = useState(null);
+    const [montoRetiroCaja, setMontoRetiroCaja] = useState('');
+    const [motivoRetiroCaja, setMotivoRetiroCaja] = useState('');
+    const [retiroCajaProcesando, setRetiroCajaProcesando] = useState(false);
+    const [errorRetiroCaja, setErrorRetiroCaja] = useState(null);
+
+    const abrirModalRetiroCaja = (turno) => {
+        if (!turno || turno.estado !== 'abierto') return;
+        setTurnoParaRetiro(turno);
+        setMontoRetiroCaja('');
+        setMotivoRetiroCaja('');
+        setErrorRetiroCaja(null);
+    };
+
+    const handleRetirarDesdeCaja = (e) => {
+        e.preventDefault();
+        if (!turnoParaRetiro) return;
+
+        const monto = parseInt(montoRetiroCaja, 10);
+        if (isNaN(monto) || monto <= 0) {
+            setErrorRetiroCaja('El monto del retiro debe ser mayor a $0.');
+            return;
+        }
+        if (!motivoRetiroCaja || motivoRetiroCaja.trim().length < 3) {
+            setErrorRetiroCaja('Debe indicar un motivo válido de al menos 3 caracteres.');
+            return;
+        }
+
+        const turnoIdObjetivo = turnoParaRetiro.id;
+        setRetiroCajaProcesando(true);
+        setErrorRetiroCaja(null);
+
+        router.post(
+            route('caja.retirar'),
+            {
+                turno_caja_id: turnoIdObjetivo,
+                monto,
+                motivo: motivoRetiroCaja.trim(),
+                lock_version: turnoParaRetiro.lock_version,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setTurnoParaRetiro(null);
+                    setMontoRetiroCaja('');
+                    setMotivoRetiroCaja('');
+                    if (modalAbierto && turnoSeleccionado?.id === turnoIdObjetivo) {
+                        verDetalleTurno(turnoIdObjetivo);
+                    }
+                },
+                onError: (err) => {
+                    setErrorRetiroCaja(err.retiro || err.monto || err.motivo || 'No se pudo registrar el retiro.');
+                },
+                onFinish: () => setRetiroCajaProcesando(false),
+            }
+        );
+    };
 
     const abrirBoletaTermica = (venta) => {
         if (!venta || !turnoSeleccionado) return;
@@ -566,17 +626,29 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                                     {renderBadgeDiferencia(t)}
                                                 </td>
                                                 <td className="px-4 py-4 whitespace-nowrap text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => verDetalleTurno(t.id)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
-                                                    >
-                                                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                        </svg>
-                                                        <span>Ver Boletas</span>
-                                                    </button>
+                                                    <div className="inline-flex items-center justify-end gap-2">
+                                                        {t.estado === 'abierto' && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => abrirModalRetiroCaja(t)}
+                                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors"
+                                                                title="Registrar retiro parcial de efectivo de este turno abierto"
+                                                            >
+                                                                <span>Retirar</span>
+                                                            </button>
+                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => verDetalleTurno(t.id)}
+                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                                                        >
+                                                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                            </svg>
+                                                            <span>Ver Boletas</span>
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))
@@ -948,7 +1020,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
 
                         {/* Pie del Modal */}
                         <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex flex-wrap items-center justify-between gap-3">
-                            <div>
+                            <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setModalImprimir(true)}
@@ -959,6 +1031,15 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                     </svg>
                                     <span>Imprimir Acta de Turno</span>
                                 </button>
+                                {turnoSeleccionado?.estado === 'abierto' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => abrirModalRetiroCaja(turnoSeleccionado)}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all"
+                                    >
+                                        <span>Registrar Retiro de Gaveta</span>
+                                    </button>
+                                )}
                             </div>
 
                             <button
@@ -1344,6 +1425,95 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                 onClose={() => setBoletaSeleccionada(null)}
                 boleta={boletaSeleccionada}
             />
+
+            {/* Modal de Retiro Parcial de Efectivo (Exclusivo Administrador) */}
+            <Modal show={Boolean(turnoParaRetiro)} onClose={() => setTurnoParaRetiro(null)} maxWidth="md">
+                {turnoParaRetiro && (
+                    <form onSubmit={handleRetirarDesdeCaja} className="p-6">
+                        <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
+                            <div className="p-2.5 bg-amber-100 text-amber-700 rounded-xl">
+                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-bold text-gray-900">
+                                    Retiro Parcial de Gaveta — Turno #{String(turnoParaRetiro.id).padStart(4, '0')}
+                                </h2>
+                                <p className="text-xs text-gray-500">
+                                    Cajero: {turnoParaRetiro.cajero || turnoParaRetiro.user?.name || 'Cajero'} · Esperado actual: {formatMoney(turnoParaRetiro.total_esperado)}
+                                </p>
+                            </div>
+                        </div>
+
+                        {errorRetiroCaja && (
+                            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold" role="alert">
+                                {errorRetiroCaja}
+                            </div>
+                        )}
+
+                        <div className="mb-4">
+                            <label htmlFor="caja_monto_retiro" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                                Monto a Retirar ($ CLP)
+                            </label>
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <span className="text-gray-400 font-bold">$</span>
+                                </div>
+                                <input
+                                    id="caja_monto_retiro"
+                                    type="number"
+                                    min="1"
+                                    required
+                                    className="pl-8 w-full border-gray-200 rounded-xl shadow-xs focus:border-amber-500 focus:ring-2 focus:ring-amber-500 text-xl font-bold tabular-nums"
+                                    value={montoRetiroCaja}
+                                    onChange={(e) => setMontoRetiroCaja(e.target.value)}
+                                    placeholder="5000"
+                                    autoFocus
+                                />
+                            </div>
+                        </div>
+
+                        <div className="mb-5">
+                            <label htmlFor="caja_motivo_retiro" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                                Motivo Obligatorio
+                            </label>
+                            <input
+                                id="caja_motivo_retiro"
+                                type="text"
+                                required
+                                minLength={3}
+                                maxLength={255}
+                                className="w-full border-gray-200 rounded-xl shadow-xs focus:border-amber-500 focus:ring-2 focus:ring-amber-500 text-sm text-gray-800"
+                                value={motivoRetiroCaja}
+                                onChange={(e) => setMotivoRetiroCaja(e.target.value)}
+                                placeholder="Ej. Retiro de seguridad, pago proveedor"
+                            />
+                        </div>
+
+                        <div className="flex gap-3 pt-2">
+                            <button
+                                type="button"
+                                className="w-1/3 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 font-semibold hover:bg-gray-50 transition-colors text-sm"
+                                onClick={() => setTurnoParaRetiro(null)}
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={retiroCajaProcesando || !montoRetiroCaja || !motivoRetiroCaja.trim()}
+                                className={`w-2/3 py-2.5 rounded-xl font-bold text-white flex justify-center items-center gap-2 transition-all text-sm ${
+                                    retiroCajaProcesando || !montoRetiroCaja || !motivoRetiroCaja.trim()
+                                        ? 'bg-gray-300 cursor-not-allowed'
+                                        : 'bg-amber-600 hover:bg-amber-700 shadow-xs'
+                                }`}
+                            >
+                                {retiroCajaProcesando ? 'Registrando retiro...' : 'Confirmar Retiro'}
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </Modal>
         </AuthenticatedLayout>
     );
 }
