@@ -394,7 +394,7 @@ class CajaController extends Controller
         $turno = TurnoCaja::with(['user.negocio', 'negocio'])->findOrFail($id);
 
         $ventas = Venta::where('turno_caja_id', $id)
-            ->with(['detalles', 'user'])
+            ->with(['detalles.product' => fn ($q) => $q->withTrashed(), 'user'])
             ->latest('created_at')
             ->get();
 
@@ -479,9 +479,20 @@ class CajaController extends Controller
                     $normalizado = $v->payment_method ?: 'Efectivo';
                 }
 
+                $fechaVenta = $v->created_at ?? now();
+                $totalArticulos = (int) $v->detalles->sum('quantity');
+
                 return [
                     'id' => $v->id,
-                    'hora' => $v->created_at->format('H:i:s d/m/Y'),
+                    'folio' => str_pad((string) $v->id, 6, '0', STR_PAD_LEFT),
+                    'codigo_verificacion' => 'GS-'
+                        . str_pad((string) $v->negocio_id, 2, '0', STR_PAD_LEFT)
+                        . '-'
+                        . str_pad((string) $v->id, 6, '0', STR_PAD_LEFT),
+                    'fecha' => $fechaVenta->format('d/m/Y'),
+                    'hora' => $fechaVenta->format('H:i:s d/m/Y'),
+                    'hora_corta' => $fechaVenta->format('H:i:s'),
+                    'fecha_hora' => $fechaVenta->format('d/m/Y H:i:s'),
                     'payment_method' => $v->payment_method,
                     'payment_method_normalized' => $normalizado,
                     'total' => $v->total,
@@ -489,10 +500,12 @@ class CajaController extends Controller
                     'iva' => $v->iva,
                     'amount_received' => $v->amount_received,
                     'change' => $v->change,
+                    'total_articulos' => $totalArticulos,
                     'cajero' => $v->user ? $v->user->name : 'N/A',
                     'detalles' => $v->detalles->map(function ($d) {
                         return [
                             'id' => $d->id,
+                            'sku' => $d->product?->sku ?? 'S/N',
                             'product_name' => $d->product_name,
                             'quantity' => $d->quantity,
                             'price' => $d->price,

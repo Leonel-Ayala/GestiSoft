@@ -15,8 +15,8 @@ GestiSoft adopta un **monolito modular MVC + SPA híbrida vía Inertia.js** sobr
 ```mermaid
 flowchart TD
     subgraph UI_React ["Capa Presentación: React 18 + Inertia.js + Tailwind + Chart.js"]
-        U1["POS/Index.jsx (F2, F4, F7, F8, F9, Esc)"]
-        U2["Caja/Index.jsx (Auditoría, Retiros y Acta Imprimible)"]
+        U1["POS/Index.jsx + BoletaTermicaModal (F2, F4, F6, F7, F8, F9, Esc)"]
+        U2["Caja/Index.jsx (Auditoría, Retiros, Boletas y Acta Imprimible)"]
         U3["Inventory/* (CRUD + Motivo Ajuste)"]
         U4["Users/* (Alta Cajero Mínimo Privilegio)"]
         U5["Dashboard.jsx (KPIs, Media Móvil, Top 5, ABC, Combos, Horarios)"]
@@ -24,8 +24,8 @@ flowchart TD
 
     subgraph Laravel_App ["Capa Aplicación: Laravel 13 Middleware & Controllers"]
         M1["RoleMiddleware (alias role:admin)"]
-        M2["HandleInertiaRequests (5 atributos seguros)"]
-        C1["POSController (checkout atómico + ADR-03 + lock_version)"]
+        M2["HandleInertiaRequests (auth 5 campos + flash boleta/cierre)"]
+        C1["POSController (checkout + boleta térmica + ADR-03 + lock_version)"]
         C2["CajaController (abrir/retirar/cerrar ciego + HTTP 409 + auditoría)"]
         C3["ProductController (stock + Kardex atómico)"]
         C4["UserController (ADR-06 solo cajero)"]
@@ -73,7 +73,7 @@ flowchart TD
 ## 4. Invariantes Transaccionales Garantizados
 1. **Invariante de Inventario (Kardex Completo):** $\text{Product.stock} = \sum \text{MovimientoStock.diferencia}$ en toda operación (creación, ajuste manual y venta POS).
 2. **Invariante de Venta Segura (Caja Activa):** Ninguna venta se registra sin `turno_caja_id` abierto; validado con `lockForUpdate()`.
-3. **Invariante de Arqueo Ciego e Inmutabilidad:** Un cajero no conoce `ventas_efectivo` ni `total_esperado` mientras el turno está abierto (`DEF-21`); al cerrar, `monto_declarado` y `diferencia` quedan congelados (`ADR-04`).
+3. **Invariante de Arqueo Ciego e Inmutabilidad:** Un cajero no conoce `ventas_efectivo` ni `total_esperado` mientras el turno está abierto (`DEF-21`); en `GET /pos/boleta/{id}` un cajero solo puede consultar su última boleta del turno activo (`HTTP 403` si intenta enumerar boletas previas), mientras que al cerrar `monto_declarado` y `diferencia` quedan congelados (`ADR-04`).
 4. **Invariante de Cuadratura Multicanal y Retiros Parciales:** `total_esperado = monto_inicial + ventas_efectivo - monto_retiros`, con cada retiro registrado en `retiros_caja` (`motivo` obligatorio y rechazo sin revelar saldo esperado ante fondos insuficientes); canales digitales (`Débito`, `Crédito`, `Transferencia`) se concilian en acumuladores independientes.
 5. **Invariante de Concurrencia Optimista (`lock_version`):** `turnos_caja.lock_version` se incrementa en cada cobro en efectivo/tarjeta y cada retiro; `CajaController@retirar` y `CajaController@cerrar` validan la versión enviada por el cliente y rechazan operaciones sobre estado obsoleto con `HTTP 409 Conflict` (`DEF-14`).
 6. **Invariante de Confianza Cero en Precios (`ADR-03`):** Precios unitarios, neto, IVA (19%) y vuelto se calculan exclusivamente en servidor a partir del catálogo en base de datos.

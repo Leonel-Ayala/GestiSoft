@@ -3,8 +3,9 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import Modal from '@/Components/Modal';
+import BoletaTermicaModal from '@/Components/BoletaTermicaModal';
 
-export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
+export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBoletaTurno = null }) {
     const { props } = usePage();
     const { errors: pageErrors, flash } = props;
 
@@ -30,6 +31,27 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
     const [motivoRetiro, setMotivoRetiro] = useState('');
     const [retiroProcessing, setRetiroProcessing] = useState(false);
 
+    // Estado de Boleta Térmica (post-checkout y reimpresión F6)
+    const [ultimaBoleta, setUltimaBoleta] = useState(flash?.ultimaBoleta || ultimaBoletaTurno || null);
+    const [showBoletaModal, setShowBoletaModal] = useState(false);
+    const [autoMostrarBoleta, setAutoMostrarBoleta] = useState(() => {
+        try {
+            return localStorage.getItem('gestisoft_auto_boleta') !== 'false';
+        } catch {
+            return true;
+        }
+    });
+    const shownFlashBoletaIdRef = useRef(null);
+
+    const toggleAutoMostrarBoleta = (checked) => {
+        setAutoMostrarBoleta(checked);
+        try {
+            localStorage.setItem('gestisoft_auto_boleta', checked ? 'true' : 'false');
+        } catch {
+            // Ignorar si localStorage no está disponible
+        }
+    };
+
     // Sincronizar estado cuando cambian las props
     useEffect(() => {
         if (props.turnoActivo !== undefined) {
@@ -38,11 +60,24 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
     }, [props.turnoActivo]);
 
     useEffect(() => {
+        if (ultimaBoletaTurno && (!ultimaBoleta || Number(ultimaBoletaTurno.id) >= Number(ultimaBoleta.id))) {
+            setUltimaBoleta(ultimaBoletaTurno);
+        }
+    }, [ultimaBoletaTurno]);
+
+    useEffect(() => {
         if (flash?.resumenCierre) {
             setResumenCierre(flash.resumenCierre);
             setShowResumenModal(true);
         }
-    }, [flash]);
+        if (flash?.ultimaBoleta && flash.ultimaBoleta.id !== shownFlashBoletaIdRef.current) {
+            shownFlashBoletaIdRef.current = flash.ultimaBoleta.id;
+            setUltimaBoleta(flash.ultimaBoleta);
+            if (autoMostrarBoleta) {
+                setShowBoletaModal(true);
+            }
+        }
+    }, [flash, autoMostrarBoleta]);
 
     // Clave de almacenamiento aislada por negocio y por usuario autenticado
     const cartStorageKey = `gestisoft_pos_cart_${auth.user?.negocio_id || '0'}_${auth.user?.id || '0'}`;
@@ -119,10 +154,10 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
 
     // Mantener el focus en el input de búsqueda si los modales están cerrados
     useEffect(() => {
-        if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showResumenModal && !showRetiroModal) {
+        if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showResumenModal && !showRetiroModal && !showBoletaModal) {
             searchInputRef.current.focus();
         }
-    }, [showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, cart]);
+    }, [showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, showBoletaModal, cart]);
 
     // Atajos de teclado globales (Accesibilidad y ergonomía de mostrador)
     useEffect(() => {
@@ -130,40 +165,48 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
             // F2: Abrir turno de caja si está cerrada
             if (e.key === 'F2') {
                 e.preventDefault();
-                if (!turnoActivo && !showAperturaModal && !showCierreModal && !showPaymentModal && !showRetiroModal) {
+                if (!turnoActivo && !showAperturaModal && !showCierreModal && !showPaymentModal && !showRetiroModal && !showBoletaModal) {
                     setShowAperturaModal(true);
+                }
+            }
+            // F6: Reimprimir última boleta del turno activo
+            if (e.key === 'F6') {
+                e.preventDefault();
+                if (turnoActivo && ultimaBoleta && !showBoletaModal && !showRetiroModal && !showCierreModal && !showAperturaModal && !showPaymentModal) {
+                    setShowBoletaModal(true);
                 }
             }
             // F7: Retiro parcial de efectivo si la caja está abierta
             if (e.key === 'F7') {
                 e.preventDefault();
-                if (turnoActivo && !showRetiroModal && !showCierreModal && !showAperturaModal && !showPaymentModal) {
+                if (turnoActivo && !showRetiroModal && !showCierreModal && !showAperturaModal && !showPaymentModal && !showBoletaModal) {
                     setShowRetiroModal(true);
                 }
             }
             // F9: Cerrar caja / Arqueo ciego si está abierta
             if (e.key === 'F9') {
                 e.preventDefault();
-                if (turnoActivo && !showCierreModal && !showAperturaModal && !showPaymentModal && !showRetiroModal) {
+                if (turnoActivo && !showCierreModal && !showAperturaModal && !showPaymentModal && !showRetiroModal && !showBoletaModal) {
                     setShowCierreModal(true);
                 }
             }
             // F8: Abrir modal de cobro/pago
             if (e.key === 'F8') {
                 e.preventDefault();
-                if (cart.length > 0 && turnoActivo && !showPaymentModal && !showAperturaModal && !showCierreModal && !showRetiroModal) {
+                if (cart.length > 0 && turnoActivo && !showPaymentModal && !showAperturaModal && !showCierreModal && !showRetiroModal && !showBoletaModal) {
                     openPaymentModal();
                 }
             }
             // F4: Enfocar buscador de SKU
             if (e.key === 'F4') {
                 e.preventDefault();
-                if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showRetiroModal) {
+                if (searchInputRef.current && !showPaymentModal && !showAperturaModal && !showCierreModal && !showRetiroModal && !showBoletaModal) {
                     searchInputRef.current.focus();
                 }
             }
             // Escape: Cerrar modal activo
             if (e.key === 'Escape') {
+                if (showBoletaModal) setShowBoletaModal(false);
                 if (showPaymentModal) closePaymentModal();
                 if (showAperturaModal) setShowAperturaModal(false);
                 if (showRetiroModal) setShowRetiroModal(false);
@@ -174,7 +217,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cart, showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, turnoActivo]);
+    }, [cart, showPaymentModal, showAperturaModal, showCierreModal, showResumenModal, showRetiroModal, showBoletaModal, turnoActivo, ultimaBoleta]);
 
     // Ocultar resultados de búsqueda al hacer clic fuera
     useEffect(() => {
@@ -506,9 +549,23 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                         {turnoActivo ? (
                             <>
+                                {ultimaBoleta && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowBoletaModal(true)}
+                                        className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 hover:border-indigo-400 font-semibold rounded-xl text-xs sm:text-sm shadow-xs transition-colors"
+                                        title="Reimprimir última boleta emitida en este turno (F6)"
+                                    >
+                                        <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                        </svg>
+                                        <span>Última Boleta</span>
+                                        <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-indigo-100 text-indigo-800 rounded font-mono font-bold">F6</kbd>
+                                    </button>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() => setShowRetiroModal(true)}
@@ -965,6 +1022,10 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                                     <li className="flex justify-between items-center">
                                         <span>Abrir Modal de Cobro:</span>
                                         <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F8</kbd>
+                                    </li>
+                                    <li className="flex justify-between items-center">
+                                        <span>Reimprimir Última Boleta:</span>
+                                        <kbd className="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold">F6</kbd>
                                     </li>
                                     <li className="flex justify-between items-center">
                                         <span>Cerrar Ventana / Cancelar:</span>
@@ -1495,6 +1556,15 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo }) {
                     </div>
                 </form>
             </Modal>
+
+            {/* Modal de Boleta Térmica (58 mm / 80 mm) */}
+            <BoletaTermicaModal
+                show={showBoletaModal}
+                onClose={() => setShowBoletaModal(false)}
+                boleta={ultimaBoleta}
+                autoMostrar={autoMostrarBoleta}
+                onToggleAutoMostrar={toggleAutoMostrarBoleta}
+            />
         </AuthenticatedLayout>
     );
 }

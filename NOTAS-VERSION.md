@@ -22,7 +22,8 @@ Se reemplaza la vista en construcción de `/dashboard` por un panel analítico g
 * **Ritmo del Mostrador:** Distribución de ventas por hora del día (detección de hora punta) y por día de la semana.
 * **Manejo Estricto de Estado Vacío (`AC-11`):** Cuando no existen ventas en el periodo consultado, los gráficos se ocultan y se despliega el aviso `"No hay datos suficientes"` con acceso directo al POS.
 
-### 1.2 Retiros Parciales (`F7`), Concurrencia Optimista (`lock_version`) y Estabilización (`DEF-14`, `DEF-18`, `DEF-20`, `DEF-21`)
+### 1.2 Boleta Térmica POS (`F6`), Retiros Parciales (`F7`), Concurrencia Optimista (`lock_version`) y Estabilización (`DEF-14`, `DEF-18`, `DEF-20`, `DEF-21`)
+* **Boleta Térmica Profesional de Venta (`PBI-02`, formatos `80 mm` y `58 mm`):** Vista previa e impresión automática tras cobrar en POS o reimpresión rápida mediante **`F6`** ([`BoletaTermicaModal.jsx`](gestisoft-app/resources/js/Components/BoletaTermicaModal.jsx)) y endpoint `GET /pos/boleta/{id}`, más botón **Imprimir Boleta** en `Cajas` (`/cajas`). Incluye Folio, fecha/hora, SKU, desglose Neto + IVA 19%, vuelto y código SVG, restringiendo al rol `cajero` solo su última boleta del turno activo para proteger el arqueo ciego (`ADR-04`).
 * **Retiros Parciales de Efectivo (`PBI-03`, atajo `F7`):** Nuevo flujo completo con tabla `retiros_caja`, modelo `RetiroCaja` (`HasNegocio`), endpoint `POST /caja/retirar`, motivo obligatorio, protección de arqueo ciego ante retiros superiores al efectivo en gaveta (`HTTP 422` sin revelar saldo teórico), descuento automático en `total_esperado = monto_inicial + ventas_efectivo - monto_retiros`, detalle de retiros en `Cajas` (`/cajas`) y sección dedicada en el Acta de Arqueo imprimible.
 * **Control de Concurrencia Optimista (`DEF-14`):** Columna `turnos_caja.lock_version` incrementada en ventas POS y retiros de caja; rechazo con `HTTP 409 Conflict` si el cliente intenta retirar o cerrar turno sobre un estado desactualizado.
 * **CI Staging sobre MySQL 8.0 (`DEF-18`):** Nuevo job `mysql-staging` en [`.github/workflows/tests.yml`](.github/workflows/tests.yml) y prueba [`MysqlReferentialIntegrityTest.php`](gestisoft-app/tests/Feature/MysqlReferentialIntegrityTest.php) que verifican el bloqueo físico `restrictOnDelete()` directamente sobre motor MySQL real.
@@ -46,7 +47,7 @@ Incorporación de la documentación operativa completa exigida para la entrega f
 
 ### Incluido (`PBI-01` a `PBI-05`)
 * Inventario multi-tenant y Kardex inmutable con `SoftDeletes` (`PBI-01`).
-* Punto de venta operado 100% por teclado y cálculo tributario exclusivo en servidor (`PBI-02`).
+* Punto de venta operado 100% por teclado, cálculo tributario exclusivo en servidor y **boleta térmica `58 mm` / `80 mm` (`F6`)** (`PBI-02`).
 * Control de turnos de caja, **retiros parciales con motivo (`F7`)**, **lock optimista (`lock_version`)**, arqueo ciego, auditoría histórica y acta imprimible (`PBI-03`).
 * Gestión de usuarios bajo mínimo privilegio y RBAC estricto (`PBI-04`).
 * Dashboard estadístico y analítica comercial (`PBI-05`).

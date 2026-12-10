@@ -11,10 +11,10 @@
 | Tipo de Prueba | Comando Ejecutado | Resultado Observado | Alcance |
 | :--- | :--- | :---: | :--- |
 | **Regresión Incremento 1 y 2** | `php artisan test --group=regresion` | **24 passed (92 assertions)** | Aislamiento Multi-Tenant, RBAC (`HTTP 403`), Kardex inmutable (`SoftDeletes`), recálculo de precios POS en servidor (`ADR-03`). |
-| **Suite Completa (Integración + Seguridad + PBI-05 + Retiros)** | `php artisan test` | **95 passed (549 assertions)** | Incluye los 24 de regresión + `TurnoCajaTest`, `CajaTurnoSecurityTest` (`DEF-21`), `RetiroCajaAndLockTest` (`F7` + `lock_version`), `MysqlReferentialIntegrityTest` (`DEF-18`), `H03TiemposCajaTest`, `DashboardTest` (9 tests PBI-05 + `/up`) y `SeederReproducibilityTest` (`DEF-20`). |
+| **Suite Completa (Integración + Seguridad + PBI-05 + Retiros + Boleta)** | `php artisan test` | **100 passed (579 assertions)** | Incluye los 24 de regresión + `TurnoCajaTest`, `CajaTurnoSecurityTest` (`DEF-21`), `RetiroCajaAndLockTest` (`F7` + `lock_version`), `BoletaTermicaTest` (5 tests boleta `58/80 mm` y resguardo `ADR-04`), `MysqlReferentialIntegrityTest` (`DEF-18`), `H03TiemposCajaTest`, `DashboardTest` (9 tests PBI-05 + `/up`) y `SeederReproducibilityTest` (`DEF-20`). |
 | **Integridad Referencial en MySQL 8 Real (`DEF-18`)** | `php vendor/phpunit/phpunit/phpunit tests/Feature/MysqlReferentialIntegrityTest.php` *(con `DB_CONNECTION=mysql`)* | **2 passed (8 assertions)** | Comprueba en motor InnoDB real la preservación de `SoftDeletes` y el bloqueo físico (`QueryException` / FK `restrictOnDelete`) al intentar borrar `products` con Kardex; automatizado además en CI (`mysql-staging`). |
-| **Compilación Frontend (Producción)** | `npm run build` | **Exitoso (0 errores)** | Empaquetado Vite 8 (incluyendo `POS`, `Caja` con retiros y `Dashboard` + `Chart.js`) en `5.41 s`. |
-| **Trazabilidad Bidireccional** | `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` | **ÉXITO (0 errores)** | **54 filas analizadas**, referencias a métodos en `tests/` verificadas físicamente (`FILA-39` declarada honestamente `Pendiente` / protocolo en terreno). |
+| **Compilación Frontend (Producción)** | `npm run build` | **Exitoso (0 errores)** | Empaquetado Vite 8 (`1005` módulos, incluyendo `POS`, `BoletaTermicaModal`, `Caja` y `Dashboard` + `Chart.js`) en `6.39 s`. |
+| **Trazabilidad Bidireccional** | `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` | **ÉXITO (0 errores)** | **57 filas analizadas**, referencias a métodos en `tests/` verificadas físicamente (`FILA-39` declarada honestamente `Pendiente` / protocolo en terreno). |
 
 ---
 

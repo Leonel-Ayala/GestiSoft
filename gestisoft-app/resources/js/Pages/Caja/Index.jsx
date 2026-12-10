@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import BoletaTermicaModal from '@/Components/BoletaTermicaModal';
 
 export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) {
     const [filtroFecha, setFiltroFecha] = useState(filters.fecha || '');
@@ -16,6 +17,40 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
     const [retiros, setRetiros] = useState([]);
     const [cargandoTransacciones, setCargandoTransacciones] = useState(false);
     const [boletaExpandida, setBoletaExpandida] = useState(null);
+    const [boletaSeleccionada, setBoletaSeleccionada] = useState(null);
+
+    const abrirBoletaTermica = (venta) => {
+        if (!venta || !turnoSeleccionado) return;
+        const items = (venta.detalles || []).map((d) => ({
+            id: d.id,
+            sku: d.sku || 'S/N',
+            name: d.product_name,
+            quantity: d.quantity,
+            price: d.price,
+            subtotal: d.subtotal,
+        }));
+        const totalArticulos = venta.total_articulos ?? items.reduce((acc, it) => acc + Number(it.quantity || 0), 0);
+
+        setBoletaSeleccionada({
+            id: venta.id,
+            folio: venta.folio || String(venta.id).padStart(6, '0'),
+            codigo_verificacion: venta.codigo_verificacion || `GS-${String(venta.id).padStart(6, '0')}`,
+            negocio_nombre: turnoSeleccionado.negocio_nombre || 'GestiSoft',
+            turno_caja_id: turnoSeleccionado.id,
+            cajero: venta.cajero || turnoSeleccionado.cajero || 'Cajero',
+            fecha: venta.fecha || '',
+            hora: venta.hora_corta || venta.hora || '',
+            fecha_hora: venta.fecha_hora || venta.hora || '',
+            payment_method: venta.payment_method_normalized || venta.payment_method,
+            neto: venta.neto,
+            iva: venta.iva,
+            total: venta.total,
+            amount_received: venta.amount_received,
+            change: venta.change,
+            total_articulos: totalArticulos,
+            items,
+        });
+    };
 
     const aplicarFiltros = (e) => {
         if (e && e.preventDefault) e.preventDefault();
@@ -859,13 +894,25 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                                             {/* Desglose de Ítems de la Boleta */}
                                                             {expandida && (
                                                                 <div className="px-4 py-3 bg-gray-50/80 border-t border-gray-100 text-xs">
-                                                                    <div className="mb-2 flex items-center justify-between text-gray-500 font-medium">
+                                                                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-gray-500 font-medium">
                                                                         <span>Detalle de Artículos:</span>
-                                                                        {paymentBadge.isCash && venta.amount_received && (
-                                                                            <span>
-                                                                                Recibido: {formatMoney(venta.amount_received)} | Vuelto: {formatMoney(venta.change)}
-                                                                            </span>
-                                                                        )}
+                                                                        <div className="flex flex-wrap items-center gap-3">
+                                                                            {paymentBadge.isCash && venta.amount_received && (
+                                                                                <span>
+                                                                                    Recibido: {formatMoney(venta.amount_received)} | Vuelto: {formatMoney(venta.change)}
+                                                                                </span>
+                                                                            )}
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => abrirBoletaTermica(venta)}
+                                                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition-colors"
+                                                                            >
+                                                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                                                                </svg>
+                                                                                <span>Imprimir Boleta</span>
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
                                                                     <table className="w-full text-left">
                                                                         <thead>
@@ -1290,6 +1337,13 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                     </div>
                 </div>
             )}
+
+            {/* Modal de Impresión de Boleta Térmica Histórica (58 mm / 80 mm) */}
+            <BoletaTermicaModal
+                show={Boolean(boletaSeleccionada)}
+                onClose={() => setBoletaSeleccionada(null)}
+                boleta={boletaSeleccionada}
+            />
         </AuthenticatedLayout>
     );
 }
