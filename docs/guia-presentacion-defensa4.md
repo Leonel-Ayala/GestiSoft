@@ -3,6 +3,7 @@
 
 * **Asignatura:** Taller de Desarrollo de Software (INF524) – Facultad de Ingeniería UCM
 * **Docentes Evaluadores:** Héctor Tejo Uval y Jerman Espíndola Sandoval
+* **Presentación Oficial (PPTX):** [`Presentacion-Defensa4-GestiSoft.pptx`](Presentacion-Defensa4-GestiSoft.pptx) (`26` diapositivas: portada, `24` láminas de contenido/separadores + contraportada, con notas del orador)
 * **Rúbrica Oficial de Referencia:** `docs/referencias/Semana 16 - INF524 - Rúbrica Cuarta Demostración y Defensa.docx` (`140 puntos = 7.0`: **80% Grupal = 112 pts / 16 criterios** + **20% Individual = 28 pts / 4 criterios**)
 * **Equipo Evaluado:** Grupo 6 — **GestiSoft**
 * **Distribución Oficial de Roles para la Presentación:**
@@ -13,9 +14,9 @@
 * **Tiempo Total Sugerido:** 20 minutos (12 min diapositivas + 8 min demostración en vivo) + Ronda de defensa técnica individual (`C17`–`C20`).
 
 > [!IMPORTANT]
-> **Recordatorio antes de la Defensa en Semana 18 (3 Hitos Externos):**
+> **Recordatorio antes de la Defensa en Semana 18 (Hitos Externos):**
 > 1. **Rúbrica S15:** Incorporar las observaciones docentes oficiales de la 3ª defensa en la Slide 04 apenas sean publicadas (hoy declaradas honestamente como pendientes junto al cumplimiento de las promesas de la Slide 26).
-> 2. **Merge a `main` y Tag Git:** Fusionar los PRs en GitHub, etiquetar `v1.0.0-rc1` (y `v1.0.0` tras `TRF`) para proyectar la versión congelada exacta en la Slide 15 y la consola en vivo.
+> 2. **Merge a `main` y Tag `v1.0.0-rc1` (Completado) → Tag `v1.0.0` (S17):** Ramas Incremento 3 integradas en `main` con etiqueta `v1.0.0-rc1` publicada; solo resta promover a `v1.0.0` tras completar `TRF`.
 > 3. **Prueba Cruzada `TRF-01`–`TRF-05`:** Completar la ejecución real por un equipo par/tercero en [`evidencias/lista-transferencia.md`](../evidencias/lista-transferencia.md) en Semana 17 para convertir `GATE-06` de *Pendiente S17* a *Cumplido / GO*.
 
 ---
@@ -368,9 +369,9 @@ flowchart LR
 | Control de Versión y Entrega | Valor / Mecanismo Aplicado | Estado |
 | :--- | :--- | :---: |
 | **Versión Predecesora → Actual** | `v0.2.0-rc3` (Incremento 2) → **`v1.0.0-rc1`** (Release Candidate 1) | **Trazado** |
-| **Ramas Incremento 3 por PBI** | `feat/PBI-05-Dashboard-estadistico` (`24006b5`) · `feat/PBI-03-Retiros...` (`27430b4`) · `feat/PBI-02-Boleta...` (`345fd94`) | **En GitHub** |
+| **Ramas Incremento 3 por PBI** | `feat/PBI-05-Dashboard-estadistico` (`24006b5`) · `feat/PBI-03-Retiros...` (`27430b4`) · `feat/PBI-02-Boleta...` (`345fd94`..`HEAD`) | **Integrado en `main`** |
 | **Build de Artefactos** | `npm run build` Vite 8 (`1005` módulos, `0` errores) + `composer.lock` / `package-lock.json` | **Verificado** |
-| **Promoción a `v1.0.0` Final** | Mergear ramas a `main`, etiquetar `v1.0.0-rc1` y promover tag `v1.0.0` tras acta `TRF-01..05` en S17 | **Programado S17** |
+| **Promoción a `v1.0.0` Final** | `v1.0.0-rc1` etiquetado sobre `main`; promover a tag `v1.0.0` tras acta `TRF-01..05` en S17 | **Programado S17** |
 
 * **Puntos Clave:** Recalcar que las ramas siguen estrictamente la convención por PBI y que no se emite la etiqueta `v1.0.0` definitiva hasta completar la transferencia externa `GATE-06` en Semana 17.
 * **Speech (Leonel):**
@@ -656,7 +657,7 @@ sequenceDiagram
 
 ## 5. Checklist Pre-Defensa (Semana 18)
 
-- [ ] **Hito 1 (Git / PRs / Tags):** Mergear `feat/PBI-05-Dashboard-estadistico`, `feat/PBI-03-Retiros-parciales-y-estabilizacion-inc3` y `feat/PBI-02-Boleta-termica-POS` hacia `main` y crear tag `v1.0.0-rc1` (y `v1.0.0` tras `TRF`).
+- [x] **Hito 1 (Git / `main` / Tag `v1.0.0-rc1`):** Integrar ramas de Incremento 3 hacia `main` y etiquetar `v1.0.0-rc1` (queda pendiente emitir `v1.0.0` tras `TRF`).
 - [ ] **Hito 2 (Rúbrica S15):** Si los docentes publicaron las observaciones oficiales de Semana 15, agregarlas a [`docs/guia-semana16.md`](guia-semana16.md) Sección 2 y Slide 04.
 - [ ] **Hito 3 (Transferencia S17):** Completar [`evidencias/lista-transferencia.md`](../evidencias/lista-transferencia.md) con el equipo revisor externo y pasar `GATE-06` a **Cumplido**.
 - [ ] **Entorno Demo en Vivo Listo:**

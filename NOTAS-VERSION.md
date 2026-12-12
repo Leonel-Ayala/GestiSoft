@@ -52,7 +52,7 @@ Incorporación de la documentación operativa completa exigida para la entrega f
 * Gestión de usuarios bajo mínimo privilegio y RBAC estricto (`PBI-04`).
 * Dashboard estadístico y analítica comercial (`PBI-05`).
 
-### Excluciones Explícitas
+### Exclusiones Explícitas
 * Facturación electrónica o integración directa con el Servicio de Impuestos Internos (SII).
 * Integración con pasarelas de pago físicas/online (Transbank, MercadoPago) o gavetas USB.
 * Exportación de reportes del Dashboard a PDF/Excel y gestión de costos de compra/COGS por SKU.
