@@ -3,11 +3,23 @@
 **Producto y Versión Candidata:** GestiSoft `v1.0.0-rc1`  
 **Propósito:** Validar en Semana 17 que una persona o equipo externo ajeno al desarrollo puede clonar, configurar, desplegar, operar y ubicar las evidencias del producto siguiendo exclusivamente la documentación escrita, sin asistencia verbal de los autores.
 
-> **Nota de honestidad técnica:** Este instrumento está preparado y verificado en su reproducibilidad interna en Semana 16; las columnas de ejecución externa (`TRF-01` a `TRF-05`) permanecerán **Pendiente** hasta que el revisor independiente realice el ensayo en Semana 17.
+> **Nota de honestidad técnica:** Este instrumento está verificado en su reproducibilidad interna por el equipo autor en **Sección 0** (`2026-12-12`); las columnas de ejecución independiente por terceros (`TRF-01` a `TRF-05`, **Sección 2**) permanecerán **Pendiente** hasta que un revisor externo ejecute la prueba cruzada sin asistencia verbal y firme este documento.
 
 ---
 
-## 1. Datos de la Sesión de Transferencia (Completar en Semana 17)
+## 0. Ensayo Interno de Pre-Transferencia (Equipo Autor — `2026-12-12`)
+
+Antes de entregar el paquete al revisor independiente, el equipo verificó en limpio todos los prerrequisitos técnicos sobre la versión candidata `v1.0.0-rc1`:
+* `composer validate --strict` + `composer update --lock` con PHP `^8.4` (`8.5.12`): **0 errores**.
+* `npm run build` (Vite 8): **1005 módulos compilados sin errores** (`DEF-22` controladores `Chart.js` corregido).
+* `php artisan test --group=regresion`: **24 passed (92 assertions)**.
+* `php artisan test`: **107 passed (640 assertions)**.
+* `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv`: **ÉXITO (`58` filas, `0` errores)**.
+* `node scripts/auditar-accesibilidad.mjs --email=pokemon@gestisoft.cl`: **100/100** en `/login`, `/pos`, `/cajas` y `/dashboard` (`accesibilidad-20261212-resumen.txt`).
+
+---
+
+## 1. Datos de la Sesión de Transferencia Externa (Completar al Ejecutar por Tercero)
 * **Revisor / Equipo Receptor:** `[COMPLETAR EN S17]`
 * **Fecha y Hora de Inicio / Término:** `[COMPLETAR EN S17]`
 * **Sistema Operativo y Entorno:** `[COMPLETAR EN S17]`

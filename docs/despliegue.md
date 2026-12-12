@@ -6,10 +6,10 @@
 ---
 
 ## 1. Variables Públicas vs. Secretos
-* **Plantilla versionada sin secretos:** [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) define las claves públicas esperadas (`APP_NAME`, `APP_TIMEZONE=America/Santiago`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`).
+* **Plantilla versionada sin secretos:** [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) define las claves públicas esperadas (`APP_NAME=GestiSoft`, `APP_TIMEZONE=America/Santiago`, `APP_LOCALE=es`, `APP_DEBUG=false`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`).
 * **Archivo local `.env` (excluido de Git):** Debe crearse localmente durante el despliegue; **nunca debe subirse al repositorio**.
 * **Secretos sensibles:** `APP_KEY` (generada con `php artisan key:generate`) y `DB_PASSWORD` se inyectan exclusivamente en `.env` o en las variables del entorno anfitrión.
-* **Modo seguro para demostración:** Configurar `APP_DEBUG=false` en `.env` antes de exponer la demostración para evitar divulgar trazas internas o variables de configuración.
+* **Modo seguro para demostración:** [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) ya predefine `APP_DEBUG=false` para evitar divulgar trazas internas o variables de configuración; utilizar `true` solo durante depuración local controlada.
 
 ---
 
@@ -22,7 +22,7 @@
 | **3** | Instalar dependencias frontend y compilar bundle:<br>`npm install --legacy-peer-deps`<br>`npm run build` | Bundle React + Chart.js compilado en `public/build/`. | Existe `public/build/manifest.json` |
 | **4** | Configurar entorno local:<br>PowerShell: `copy .env.example .env`<br>Linux/macOS: `cp .env.example .env`<br>Editar `DB_DATABASE=gestisoft`, `DB_USERNAME`, `DB_PASSWORD`, `APP_TIMEZONE=America/Santiago` y `APP_DEBUG=false`. | Archivo `.env` válido apuntando a base de datos vacía creada previamente en MySQL. | `php artisan key:generate` genera `APP_KEY` |
 | **5** | Ejecutar migraciones y poblar datasets ficticios:<br>`php artisan migrate --seed` | Esquema completo (19 migraciones, incl. `retiros_caja` y `lock_version`) y 4 comercios temáticos sembrados (historial multi-mes en `Completos Hugo` y `PokéStore`, 0 ventas en `Heladería Dulce Crema`). | `php artisan migrate:status` todo en `Ran` |
-| **6** | Ejecutar suite completa de pruebas:<br>`php artisan test --group=regresion`<br>`php artisan test` | Regresión (24 pruebas) y suite completa (`104` pruebas / `610` aserciones) pasan sin errores. | Salida `PASS` al 100% |
+| **6** | Ejecutar suite completa de pruebas:<br>`php artisan test --group=regresion`<br>`php artisan test` | Regresión (24 pruebas) y suite completa (`107` pruebas / `640` aserciones) pasan sin errores. | Salida `PASS` al 100% |
 | **7** | Levantar servidor HTTP local:<br>`php artisan serve` | Aplicación escuchando en `http://127.0.0.1:8000`. | `GET http://127.0.0.1:8000/up` responde `HTTP 200` |
 | **8** | Prueba de humo funcional en navegador:<br>Iniciar sesión en `http://127.0.0.1:8000/login` como `hugo@gmail.com` / `admin1234` (`AC-10`), `helados@gestisoft.cl` (`AC-11`) y `lb@gestisoft.cl` (`/pos`). | `hugo@gmail.com` visualiza gráficos de `PBI-05`; `helados@gestisoft.cl` visualiza `"No hay datos suficientes"`; `/pos` permite cobrar (`F8`), imprimir boleta térmica `58/80 mm` (`F6`) y retirar con autorización Admin (`F7`). | Verificación visual sin errores en consola |
 

@@ -10,7 +10,7 @@
   * **Rodrigo Bertolini (Product Owner / Auditoría de Negocio):** Portada, Dolor PYME, **FASE 1** (Retroalimentación 3ª Defensa + Promesas Slide 26, Objetivo/Límites, Backlog Final `PBI-01`–`PBI-05`), Riesgos Residuales, Criterios Go/No-Go, Transferencia `TRF`, Balance Final y Apertura de Demostración en Vivo.
   * **Luis Barrios (Frontend Lead / UI-UX):** Diseño del **Dashboard Estadístico (`PBI-05`)** sin jerga interna con micro-guías comprensibles para dueños, **Boleta Térmica Profesional (`58/80 mm`, `F6`)**, **Autorización de Administrador inline (*Manager Override* `F7`)**, **Accesibilidad (`RNF-ACC-01`)** y Conducción en Vivo del POS + Dashboard (`AC-10` / `AC-11`).
   * **Leonel Ayala (Full Stack / Base de Datos & Release Lead):** **FASE 2** completa: Arquitectura Vigente, Integridad Transaccional (`lockForUpdate`, `lock_version` `409`, Kardex `SoftDeletes` + FK MySQL 8), **Despliegue Reproducible desde Cero**, **Operación/Observabilidad/Recuperación + Escenario de Falla**, Identidad de Release (`NOTAS-VERSION.md`, Tag `v1.0.0`), Manuales Técnicos y Operación en Vivo de BD/Kardex/Recuperación.
-  * **Alan Troncoso (Scrum Master / QA, Seguridad y Automatización Lead):** **Trazabilidad Bidireccional (`57` filas)** y **FASE 4** completa: Regresión (`24/24`), Suite Automatizada (`104/104`, `610` aserciones), CI Dual (`SQLite` + `mysql:8.0`), Latencias HTTP `n=30` & Kernel `n=50`, Seguridad Pre-Liberación (`HasNegocio`, `DEF-21`, `Manager Override` + `RateLimiter`), Evidencia Individual (`bitacoras/semana-16/`) y Verificación en Vivo en Consola/Seguridad.
+  * **Alan Troncoso (Scrum Master / QA, Seguridad y Automatización Lead):** **Trazabilidad Bidireccional (`58` filas)** y **FASE 4** completa: Regresión (`24/24`), Suite Automatizada (`107/107`, `640` aserciones), CI Dual (`SQLite` + `mysql:8.0`), Latencias HTTP `n=30` & Kernel `n=50`, Lighthouse `100/100`, Seguridad Pre-Liberación (`HasNegocio`, `DEF-21`, `DEF-22`, `Manager Override` + `RateLimiter`), Evidencia Individual (`bitacoras/semana-16/`) y Verificación en Vivo en Consola/Seguridad.
 * **Tiempo Total Sugerido:** 20 minutos (12 min diapositivas + 8 min demostración en vivo) + Ronda de defensa técnica individual (`C17`–`C20`).
 
 > [!IMPORTANT]
@@ -28,10 +28,10 @@
 | **01** | Portada Institucional e Identidad de Release | **C12** | **Rodrigo Bertolini** | Ficha Oficial de Liberación (`v1.0.0-rc1` → `v1.0.0`) | [`README.md`](../README.md), [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) |
 | **02** | Problema Comercial PYME y Evolución del Producto | **C2** | **Rodrigo Bertolini** | Matriz Entrevistas `ENT-01..03` → Necesidades `N-01..N-07` | `investigacion/registros-anonimizados/`, [`PBI-05.md`](../producto/backlog/PBI-05.md) |
 | **03** | Separador FASE 1: Retroalimentación, Alcance, Backlog y Flujos | **C1–C5** | **Rodrigo Bertolini** | Hoja de Ruta FASE 1 (`C1` a `C5` de la Rúbrica Final) | [`guia-semana16.md`](guia-semana16.md) Secciones 1–10 |
-| **04** | Retroalimentación 3ª Defensa y Compromisos Cumplidos (Slide 26) | **C1** | **Rodrigo Bertolini** | Tabla Cierre de Promesas Def. 3 + Hallazgos `DEF-20`/`DEF-21` | [`guia-semana16.md`](guia-semana16.md) Sec. 2 y 8 |
+| **04** | Retroalimentación 3ª Defensa y Compromisos Cumplidos (Slide 26) | **C1** | **Rodrigo Bertolini** | Tabla Cierre de Promesas Def. 3 + Hallazgos `DEF-20`/`DEF-21`/`DEF-22` | [`guia-semana16.md`](guia-semana16.md) Sec. 2 y 8 |
 | **05** | Objetivo Final, Audiencia, Entorno y Límites Explícitos | **C2** | **Rodrigo Bertolini** | Tabla Objetivo / Incluye / Excluye / Señal de Liberación | [`guia-semana16.md`](guia-semana16.md) Sec. 5, [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) |
 | **06** | Backlog Final (`PBI-01`–`PBI-05` + `STAB-INC3`) y Aceptación BDD | **C3 y C5** | **Rodrigo Bertolini** | Tabla Backlog Consolidado + Matriz de Aceptación Normal/Borde | [`guia-semana16.md`](guia-semana16.md) Sec. 6 y 10 |
-| **07** | Matriz de Trazabilidad Bidireccional Completa (`57` Filas) | **C3** | **Alan Troncoso** | Extracto de [`trazabilidad.csv`](../producto/semana-16/trazabilidad.csv) + Salida `validar-trazabilidad.php` (`57/57`) | [`trazabilidad.csv`](../producto/semana-16/trazabilidad.csv) |
+| **07** | Matriz de Trazabilidad Bidireccional Completa (`58` Filas) | **C3** | **Alan Troncoso** | Extracto de [`trazabilidad.csv`](../producto/semana-16/trazabilidad.csv) + Salida `validar-trazabilidad.php` (`58/58`) | [`trazabilidad.csv`](../producto/semana-16/trazabilidad.csv) |
 | **08** | Producto Final: Flujos Integrados (`PBI-05`, Boleta `58/80 mm`, `F7`) | **C4** | **Luis Barrios** | Capturas limpias POS/Boleta/Dashboard + Tabla de Flujos E2E | [`manual-usuario.md`](manual-usuario.md), `Dashboard.jsx` |
 | **09** | Separador FASE 2: Arquitectura, Integridad, Despliegue y Operación | **C6, C12–C15** | **Leonel Ayala** | Hoja de Ruta FASE 2 (`C6`, `C12`–`C15`) | [`guia-semana16.md`](guia-semana16.md) Secciones 15–20 |
 | **10** | Arquitectura Vigente, Corte Vertical y ADRs `01`–`07` | **C15 y C18** | **Leonel Ayala** | Diagrama Mermaid Corte Vertical + Resumen `HasNegocio` & ADRs | [`arquitectura.md`](arquitectura.md) |
@@ -42,10 +42,10 @@
 | **15** | Release Identificable y Controlada (`v1.0.0-rc1` → `v1.0.0`) | **C12** | **Leonel Ayala** | Ficha de Trazabilidad Git/Release + Notas de Versión | [`NOTAS-VERSION.md`](../NOTAS-VERSION.md), `.github/workflows/tests.yml` |
 | **16** | Separador FASE 3: Demostración en Vivo End-to-End (8 min) | **C4, C5, C14, C16** | **Los 4 Integrantes** | Pauta Cronometrada en 4 Bloques + Diagrama Secuencia | Sección 3 de esta guía |
 | **17** | Separador FASE 4: QA, Calidad, Seguridad, Riesgos y Transferencia | **C7–C11, C16–C20** | **Alan Troncoso** | Hoja de Ruta FASE 4 (`C7`–`C11`, `C16`–`C20`) | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) |
-| **18** | Regresión (`24/24`), Suite Completa (`104/104`) y CI Dual (`SQLite` + `MySQL 8`) | **C7 y C8** | **Alan Troncoso** | Tabla Suite PHPUnit (`610` aserciones) + Jobs GitHub Actions | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sec. 1 |
-| **19** | Atributos de Calidad Medibles (HTTP `n=30`, Kernel `n=50`) y Accesibilidad | **C9** | **Alan Troncoso & Luis Barrios** | Tabla Latencias HTTP `n=30` vs Umbral $p95$ + Auditoría `RNF-ACC-01` | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sec. 2 |
-| **20** | Controles de Seguridad y Privacidad Pre-Liberación | **C10** | **Alan Troncoso** | Matriz de 7 Controles Verificados (`HasNegocio`, `DEF-21`, `Override`) | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sec. 3 |
-| **21** | Defectos Cerrados (`DEF-01`–`DEF-21`) y Riesgos Residuales (`RSK-01`–`RSK-20`) | **C11** | **Rodrigo Bertolini** | Tabla Cierre Defectos `DEF-14/17/18/20/21` + Riesgos Residuales | [`registro-riesgos-v1.md`](../riesgos/registro-riesgos-v1.md), [`protocolo-piloto-terreno.md`](../investigacion/protocolo-piloto-terreno.md) |
+| **18** | Regresión (`24/24`), Suite Completa (`107/107`) y CI Dual (`SQLite` + `MySQL 8`) | **C7 y C8** | **Alan Troncoso** | Tabla Suite PHPUnit (`640` aserciones) + Jobs GitHub Actions | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sec. 1 |
+| **19** | Atributos de Calidad Medibles (`HTTP n=30`, `Kernel n=50`) y Lighthouse WCAG AA | **C9** | **Alan Troncoso & Luis Barrios** | Tabla Latencias HTTP `n=30` vs $p95$ + Puntajes Lighthouse (`100/100`) | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sec. 2 |
+| **20** | Controles de Seguridad y Privacidad Pre-Liberación | **C10** | **Alan Troncoso** | Matriz de Controles (`HasNegocio`, `DEF-21`, `.env.example APP_DEBUG=false`) | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sec. 3 |
+| **21** | Defectos Cerrados (`DEF-01`–`DEF-22`) y Riesgos Residuales (`RSK-01`–`RSK-20`) | **C11** | **Rodrigo Bertolini** | Tabla Cierre Defectos `DEF-14/17/18/20/21/22` + Riesgos Residuales | [`registro-riesgos-v1.md`](../riesgos/registro-riesgos-v1.md), [`protocolo-piloto-terreno.md`](../investigacion/protocolo-piloto-terreno.md) |
 | **22** | Criterios Bloqueantes Go / No-Go (`GATE-01` a `GATE-06`) y Veredicto | **C11 y C12** | **Rodrigo Bertolini** | Tabla Literal `GATE-01` a `GATE-06` y Decisión Vigente (`RC1` → `GO`) | [`guia-semana16.md`](guia-semana16.md) Sec. 7 y 22 |
 | **23** | Prueba Independiente de Transferencia (`TRF-01`–`TRF-05`) y Acta Breve | **C16** | **Rodrigo Bertolini** | Plan `TRF-01` a `TRF-05` + Acta Breve Anexo D | [`lista-transferencia.md`](../evidencias/lista-transferencia.md), [`guia-semana16.md`](guia-semana16.md) Anexo D |
 | **24** | Evidencia Grupal e Individual Verificable (`bitacoras/semana-16/`) | **C17** | **Alan Troncoso** | Matriz de Aportes Significativos, Revisiones y Bitácoras Individuales | [`bitacoras/semana-16/`](../bitacoras/semana-16/), [`guia-semana16.md`](guia-semana16.md) Sec. 25 |
@@ -71,11 +71,11 @@
 | **Asignatura / Docentes** | Taller de Desarrollo de Software (INF524) · Prof. Héctor Tejo Uval y Prof. Jerman Espíndola Sandoval |
 | **Equipo (Grupo 6)** | Rodrigo Bertolini (PO) · Luis Barrios (Frontend/UX) · Leonel Ayala (Fullstack/BD) · Alan Troncoso (SM/QA) |
 | **Ramas Incremento 3** | `feat/PBI-05-Dashboard-estadistico` (`24006b5`) · `feat/PBI-03-Retiros-parciales-y-estabilizacion-inc3` (`27430b4`) · `feat/PBI-02-Boleta-termica-POS` (`345fd94`) |
-| **Verificación CI & Tests** | **`104/104`** pruebas (`610` aserciones) · **`24/24`** regresión · Job `mysql-staging` (`mysql:8.0`) |
+| **Verificación CI & Tests** | **`107/107`** pruebas (`640` aserciones) · **`24/24`** regresión · Job `mysql-staging` (`mysql:8.0`) · Lighthouse `100/100` |
 
-* **Puntos Clave:** Destacar que no se presenta un código informal, sino una candidata congelada con trazabilidad (`57` filas), documentación operativa completa en español y CI dual (`SQLite` + `MySQL 8`).
+* **Puntos Clave:** Destacar que no se presenta un código informal, sino una candidata congelada con trazabilidad (`58` filas), documentación operativa completa en español, auditoría Lighthouse WCAG AA y CI dual (`SQLite` + `MySQL 8`).
 * **Speech (Rodrigo):**
-  > *"Estimados profesores Héctor Tejo y Jerman Espíndola. Como Grupo 6 presentamos la Cuarta Demostración y Defensa Final de GestiSoft bajo nuestra versión candidata `v1.0.0-rc1`. Hoy acreditamos el cierre integral del backlog comprometido (`PBI-01` a `PBI-05`), la ejecución completa de los compromisos técnicos que asumimos en la tercera defensa, 104 pruebas automatizadas en verde con CI sobre SQLite y MySQL 8 real, y un paquete documental transferible para que cualquier tercero despliegue, opere y recupere el sistema sin depender de sus autores."*
+  > *"Estimados profesores Héctor Tejo y Jerman Espíndola. Como Grupo 6 presentamos la Cuarta Demostración y Defensa Final de GestiSoft bajo nuestra versión candidata `v1.0.0-rc1`. Hoy acreditamos el cierre integral del backlog comprometido (`PBI-01` a `PBI-05`), la ejecución completa de los compromisos técnicos que asumimos en la tercera defensa, 107 pruebas automatizadas en verde con CI sobre SQLite y MySQL 8 real, puntaje 100/100 de accesibilidad en Lighthouse y un paquete documental transferible para que cualquier tercero despliegue, opere y recupere el sistema sin depender de sus autores."*
 
 ---
 
@@ -110,7 +110,7 @@
 | **04** | Retroalimentación 3ª Defensa + Promesas Slide 26 + Auditoría `DEF-20`/`DEF-21` | **C1** |
 | **05** | Objetivo Final, Audiencia, Entorno y Límites (`Incluye / Excluye`) | **C2** |
 | **06** | Backlog Final (`PBI-01`–`PBI-05` + `STAB-INC3`) y Aceptación Normal/Alternativa | **C3 y C5** |
-| **07** | Trazabilidad Bidireccional CSV (`57` filas / `66` referencias en `tests/`) | **C3** |
+| **07** | Trazabilidad Bidireccional CSV (`58` filas / `69` referencias en `tests/`) | **C3** |
 | **08** | Producto Final y Recorridos End-to-End (`POS`, Boleta, `Override` y `Dashboard`) | **C4** |
 
 * **Speech (Rodrigo):**
@@ -131,7 +131,7 @@
 | **Retiros parciales + `lock_version`** | Slide 26 + Limitación #1 (`DEF-14`) | Tabla `retiros_caja`, `Manager Override` Admin (`F7`/`/cajas`) y `HTTP 409`. | `RetiroCajaAndLockTest.php` (10 tests) |
 | **Integridad FK en MySQL 8 real** | Limitación #2 Def. 3 (`DEF-18`) | Job `mysql-staging` (`mysql:8.0`) en CI + prueba física InnoDB. | `MysqlReferentialIntegrityTest.php` |
 | **Medición HTTP end-to-end** | Limitación #3 Def. 3 | `scripts/medir-latencia.php` ampliado a HTTP/cURL sobre `127.0.0.1:8000`. | `latencias-20261208-2347-resumen.txt` |
-| **Auditoría `DEF-20` y `DEF-21`** | Auditoría interna S16 | Quitar `WithoutModelEvents` en seed + ocultar `total_esperado` en API cajero (`403`). | `SeederReproducibilityTest` + `CajaTurnoSecurityTest` |
+| **Auditoría `DEF-20`, `DEF-21` y `DEF-22`** | Auditoría interna S16 / Lighthouse | Quitar `WithoutModelEvents` en seed, ocultar `total_esperado` en API (`403`) y registrar controladores `ChartJS` en `Dashboard.jsx`. | `SeederReproducibilityTest`, `CajaTurnoSecurityTest` y `AccessibilityContractTest` |
 | **Piloto real `H-01`/`H-03` y Rúbrica S15** | Limitaciones #4–5 / Acta S15 | Protocolo instrumentado listo ([`protocolo-piloto-terreno.md`](../investigacion/protocolo-piloto-terreno.md)); observaciones S15 pendientes de publicación *(actualizar al recibir)*. | Estado honesto (`FILA-39` Pendiente) |
 
 * **Puntos Clave:** Demostrar responsabilidad total: todo compromiso técnico prometido en la diapositiva 26 de la 3ª defensa fue implementado y probado; y lo que requiere terceros externos (piloto comercial presencial o rúbrica S15 no emitida aún) se declara sin inventar resultados.
@@ -183,11 +183,11 @@
 
 ---
 
-### SLIDE 07: Matriz de Trazabilidad Bidireccional Completa (`57` Filas)
+### SLIDE 07: Matriz de Trazabilidad Bidireccional Completa (`58` Filas)
 * **Expositor:** Alan Troncoso (Scrum Master / QA Lead)
 * **Criterio Rúbrica:** **Criterio 3** (Backlog final y trazabilidad verificable).
 * **Documento Fuente Oficial:** [`producto/semana-16/trazabilidad.csv`](../producto/semana-16/trazabilidad.csv) y [`scripts/validar-trazabilidad.php`](../scripts/validar-trazabilidad.php).
-* **Elementos Visuales:** Muestra tabular de filas recientes (`FILA-42` a `FILA-57`) + captura de consola con la salida exitosa de `validar-trazabilidad.php`.
+* **Elementos Visuales:** Muestra tabular de filas recientes (`FILA-42` a `FILA-58`) + captura de consola con la salida exitosa de `validar-trazabilidad.php`.
 
 #### Tabla Exacta para la Diapositiva (Extracto de `trazabilidad.csv`):
 | Fila | Necesidad / Hallazgo | Decisión / Requisito | Criterio | Prueba Automatizada Exacta | Estado |
@@ -196,12 +196,12 @@
 | **FILA-47..48** | `DEF-20` Seed / `DEF-21` API ciego | `DEC-05` / `ADR-04` | `AC-REL-01`, `AC-CAJA-03` | `SeederReproducibilityTest` + `CajaTurnoSecurityTest` | **Verificado** |
 | **FILA-50..53** | Promesa Def. 3 Retiros & Lock | `Manager Override` + `lock_version` | `AC-CAJA-09..11` | `RetiroCajaAndLockTest` (`403`, `422`, `409`, `HasNegocio`) | **Verificado** |
 | **FILA-54** | `DEF-18` `restrictOnDelete` MySQL | `ADR-05` (FK real InnoDB) | `AC-SEC-KARDEX-01` | `MysqlReferentialIntegrityTest` (job `mysql-staging`) | **Verificado** |
-| **FILA-55..57** | Boleta térmica `58/80 mm` (`F6`) | `ADR-03` + `ADR-04` + `ADR-01` | `AC-03`, `AC-SEC-01` | `BoletaTermicaTest` (5 métodos verificados) | **Verificado** |
+| **FILA-55..58** | Boleta térmica `58/80 mm` + `DEF-22` / WCAG AA | `ADR-03/04` + Lighthouse `100/100` | `AC-03`, `AC-ACC-01` | `BoletaTermicaTest` (`5`) + `AccessibilityContractTest` (`3`) | **Verificado** |
 | **FILA-39** | Hipótesis `H-01` en terreno real | `ADR-04` (`RSK-17`) | `AC-CAJA-01..06` | `SIN TEST` — Protocolo en `investigacion/protocolo-piloto-terreno.md` | **Pendiente** |
 
-* **Puntos Clave:** Ejecutar `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` valida físicamente **57 filas** y **66 referencias a métodos PHPUnit** (`0` enlaces rotos; `2` filas declaradas honestamente informativas/sin test).
+* **Puntos Clave:** Ejecutar `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` valida físicamente **58 filas** y **69 referencias a métodos PHPUnit** (`0` enlaces rotos; `2` filas declaradas honestamente informativas/sin test).
 * **Speech (Alan):**
-  > *"Esta trazabilidad no es una planilla estática: es verificable mediante nuestro script `validar-trazabilidad.php`. Cada fila conecta la necesidad original del comerciante con su decisión arquitectónica, criterio de aceptación, riesgo y método exacto en PHPUnit. De las 57 filas actuales, 66 referencias a tests existen físicamente en `tests/` con cero inconsistencias, dejando la fila 39 marcada honestamente como pendiente de sesiones presenciales."*
+  > *"Esta trazabilidad no es una planilla estática: es verificable mediante nuestro script `validar-trazabilidad.php`. Cada fila conecta la necesidad original del comerciante con su decisión arquitectónica, criterio de aceptación, riesgo y método exacto en PHPUnit. De las 58 filas actuales, 69 referencias a tests existen físicamente en `tests/` con cero inconsistencias, dejando la fila 39 marcada honestamente como pendiente de sesiones presenciales."*
 
 ---
 
@@ -305,10 +305,10 @@ flowchart LR
 | Paso | Comando Exacto desde Cero | Señal Observable de Verificación |
 | :---: | :--- | :--- |
 | **1** | `git clone ... && git checkout v1.0.0-rc1 && cd gestisoft-app` | `git describe --tags` coincide con la versión entregada |
-| **2–3** | `composer install --no-interaction --prefer-dist` y `npm install --legacy-peer-deps && npm run build` | Versiones fijadas (`composer.lock`, `package-lock.json`); `public/build/manifest.json` |
-| **4** | `copy .env.example .env`, configurar `DB_*`, `APP_TIMEZONE=America/Santiago`, `APP_DEBUG=false`, `php artisan key:generate` | Secretos `APP_KEY` y `DB_PASSWORD` fuera de Git (`.gitignore`) |
+| **2–3** | `composer install --no-interaction --prefer-dist` (`php: ^8.4`) y `npm install --legacy-peer-deps && npm run build` | Versiones fijadas (`composer.lock`, `package-lock.json`); `public/build/manifest.json` |
+| **4** | `copy .env.example .env` (`APP_DEBUG=false`, `APP_LOCALE=es`, `APP_TIMEZONE=America/Santiago`), configurar `DB_*`, `php artisan key:generate` | Secretos `APP_KEY` y `DB_PASSWORD` fuera de Git (`.gitignore`) |
 | **5** | `php artisan migrate --seed` | `19` migraciones `Ran` + 4 comercios demo (`Completos Hugo`, `PokéStore`, `Heladería`, `Boutique`) |
-| **6** | `php artisan test --group=regresion` y `php artisan test` | `24/24` regresión + `104/104` suite completa en verde |
+| **6** | `php artisan test --group=regresion` y `php artisan test` | `24/24` regresión + `107/107` suite completa (`640` aserciones) en verde |
 | **7–8** | `php artisan serve` y validar `/up` + login (`hugo@gmail.com` / `helados@gestisoft.cl`) | `GET /up` responde `HTTP 200` · Dashboard `AC-10` y Estado Vacío `AC-11` |
 
 * **Puntos Clave:** Mencionar la corrección crítica `DEF-20` (`WithoutModelEvents` bloqueaba `migrate --seed` en limpio y hoy está protegido en CI mediante `SeederReproducibilityTest`).
@@ -346,11 +346,11 @@ flowchart LR
 #### Tabla Exacta para la Diapositiva:
 | Documento en Repositorio | Audiencia / Propósito en Transferencia | Coherencia Verificada (`v1.0.0-rc1`) |
 | :--- | :--- | :--- |
-| [`README.md`](../README.md) y [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) | Puerta de entrada, cuentas demo, cambios, exclusiones y límites. | `0` enlaces rotos · métricas `104/610` |
+| [`README.md`](../README.md) y [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) | Puerta de entrada, cuentas demo, cambios, exclusiones y límites. | `0` enlaces rotos · métricas `107/640` |
 | [`docs/manual-usuario.md`](manual-usuario.md) | Guía práctica POS (`F2`–`F9`), boleta térmica `58/80 mm`, retiros `Override` y guía de gráficos Dashboard. | Coincide 100% con etiquetas UI |
-| [`docs/despliegue.md`](despliegue.md) y [`docs/arquitectura.md`](arquitectura.md) | Instalación desde cero, secretos `.env`, capas, 6 invariantes y ADRs `01`–`07`. | Pasos probados en limpio |
+| [`docs/despliegue.md`](despliegue.md) y [`docs/arquitectura.md`](arquitectura.md) | Instalación desde cero, secretos `.env`, capas, 6 invariantes y ADRs `01`–`07`. | Pasos probados en limpio (`^8.4`) |
 | [`docs/manual-operacion.md`](manual-operacion.md) y [`docs/recuperacion.md`](recuperacion.md) | Salud `/up`, logs, incidentes, `mysqldump` UTF-8 y límites de rollback. | Ensayo de falla y restore verificado |
-| [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) y [`lista-transferencia.md`](../evidencias/lista-transferencia.md) | Pruebas, latencias HTTP/Kernel, accesibilidad, seguridad y protocolo `TRF-01..05`. | `trazabilidad.csv` (`57/57` verde) |
+| [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) y [`lista-transferencia.md`](../evidencias/lista-transferencia.md) | Pruebas, latencias HTTP/Kernel, Lighthouse WCAG AA, seguridad y protocolo `TRF-01..05`. | `trazabilidad.csv` (`58/58` verde) |
 | [`USO-IA.md`](../USO-IA.md) | Declaración transparente de asistencia IA y verificación humana/automatizada obligatoria. | Ninguna cifra o test simulado |
 
 * **Puntos Clave:** Destacar que toda la documentación de la Fase 4 usa nombres claros en español y pasó validación automática de enlaces relativos (`Broken relative links: 0`), manteniendo actualizada hasta la guía Word oficial `.docx` en `docs/referencias/`.
@@ -391,7 +391,7 @@ flowchart LR
 | **0:00 – 2:00** | **Luis Barrios** | Login `lb@gestisoft.cl` → POS teclado (`F2`, `F4`, `Enter`, `F8`), **Boleta Térmica `80/58 mm` (`F6`)** y **Retiro con *Override Admin* (`F7`)** + Arqueo Ciego (`F9`). | **C4, C5, C9** |
 | **2:00 – 4:00** | **Rodrigo Bertolini** | Login `hugo@gmail.com` → **Dashboard `PBI-05`** (`AC-10`: KPIs, Media Móvil, Top 5, ABC, Combos) + **`helados@gestisoft.cl` (`AC-11` Estado Vacío)** + `/cajas` (`Imprimir Boleta` y `Acta`). | **C4, C5, C16** |
 | **4:00 – 6:00** | **Leonel Ayala** | Consola / BD: Kardex (`movimiento_stocks`), `retiros_caja` (`user_id` Admin), salud **`GET /up` (`HTTP 200`)**, `laravel.log` y escenario falla/recuperación. | **C6, C13, C14** |
-| **6:00 – 8:00** | **Alan Troncoso** | Seguridad en vivo (`403` cajero en `/inventory` o retiro sin autorización) + Consola: `--group=regresion` (`24`), `phpunit` (`104/610`), `validar-trazabilidad.php` (`57`). | **C7, C8, C10** |
+| **6:00 – 8:00** | **Alan Troncoso** | Seguridad en vivo (`403` cajero en `/inventory` o retiro sin autorización) + Consola: `--group=regresion` (`24`), `phpunit` (`107/640`), `validar-trazabilidad.php` (`58`). | **C7, C8, C10** |
 
 * **Speech (Rodrigo):**
   > *"Pasamos ahora a la demostración en vivo de ocho minutos sobre la aplicación real corriendo con MySQL 8: primero la operación completa de mostrador por teclado, boleta térmica y retiro autorizado; luego el Dashboard estadístico y su estado vacío; después la integridad de base de datos, observabilidad y recuperación; y cerramos verificando seguridad y todas las baterías automatizadas en terminal."*
@@ -407,10 +407,10 @@ flowchart LR
 #### Tabla Exacta para la Diapositiva:
 | Slide | Eje de Calidad, Seguridad y Cierre | Criterio Rúbrica |
 | :---: | :--- | :---: |
-| **18** | Regresión (`24/24`), Suite Automatizada (`104/104`, `610` aserciones) y CI Dual | **C7 y C8** |
-| **19** | Latencias Reales HTTP `n=30` & Kernel `n=50` + Accesibilidad (`RNF-ACC-01`) | **C9** |
+| **18** | Regresión (`24/24`), Suite Automatizada (`107/107`, `640` aserciones) y CI Dual | **C7 y C8** |
+| **19** | Latencias Reales HTTP `n=30` & Kernel `n=50` + Lighthouse WCAG AA (`100/100`) | **C9** |
 | **20** | Controles de Seguridad y Privacidad Pre-Liberación | **C10** |
-| **21** | Defectos Cerrados (`DEF-01`–`DEF-21`), Riesgos Residuales y Protocolo Piloto | **C11** |
+| **21** | Defectos Cerrados (`DEF-01`–`DEF-22`), Riesgos Residuales y Protocolo Piloto | **C11** |
 | **22** | Criterios Bloqueantes Go / No-Go (`GATE-01` a `GATE-06`) | **C11 y C12** |
 | **23** | Prueba Independiente de Transferencia (`TRF-01`–`TRF-05`) y Acta Breve | **C16** |
 | **24** | Evidencia Grupal e Individual (`bitacoras/semana-16/`) | **C17** |
@@ -421,7 +421,7 @@ flowchart LR
 
 ---
 
-### SLIDE 18: Regresión (`24/24`), Suite Completa (`104/104`) y CI Dual (`SQLite` + `MySQL 8`)
+### SLIDE 18: Regresión (`24/24`), Suite Completa (`107/107`) y CI Dual (`SQLite` + `MySQL 8`)
 * **Expositor:** Alan Troncoso (Scrum Master / QA Lead)
 * **Criterio Rúbrica:** **Criterio 7** (Regresión entre incrementos) y **Criterio 8** (Pruebas automatizadas y CI).
 * **Documento Fuente Oficial:** [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sección 1 y [`.github/workflows/tests.yml`](../.github/workflows/tests.yml).
@@ -431,23 +431,23 @@ flowchart LR
 | Tipo de Verificación | Comando / Job CI | Resultado Verificado | Cobertura Protegida |
 | :--- | :--- | :---: | :--- |
 | **Regresión Incrementos 1 y 2** | `php artisan test --group=regresion` | **`24 passed` (`92` aserciones)** | Multi-tenant, RBAC `403`, Kardex `SoftDeletes`, recálculo `ADR-03`. |
-| **Suite Completa del Producto** | `php artisan test` (Job `phpunit`) | **`104 passed` (`610` aserciones)** | Todo lo anterior + `DashboardTest` (`9`), `RetiroCajaAndLockTest` (`10`), `BoletaTermicaTest` (`5`), `CajaTurnoSecurityTest`, `SeederReproducibilityTest`, `H03`. |
+| **Suite Completa del Producto** | `php artisan test` (Job `phpunit`) | **`107 passed` (`640` aserciones)** | Todo lo anterior + `DashboardTest` (`9`), `RetiroCajaAndLockTest` (`10`), `BoletaTermicaTest` (`5`), `AccessibilityContractTest` (`3`), `DEF-20/21`, `H03`. |
 | **Staging Real MySQL 8 (`DEF-18`)** | Job `mysql-staging` (`mysql:8.0`) | **`2 passed` (`8` aserciones)** | Bloqueo físico FK `restrictOnDelete()` en motor MySQL InnoDB real. |
-| **Compilación Producción** | `npm run build` (Vite 8) | **`1005` módulos (`0` errores)** | Bundle React + `Chart.js` + `BoletaTermicaModal` (`4.94 s`). |
+| **Compilación Producción** | `npm run build` (Vite 8) | **`1005` módulos (`0` errores)** | Bundle React + `Chart.js` (`DEF-22` resuelto) + `BoletaTermicaModal`. |
 
-* **Puntos Clave:** Subrayar que pasamos de `76` tests (`306` aserciones) en la 3ª defensa a **`104` tests (`610` aserciones)**, resolviendo además la brecha SQLite vs MySQL mediante el job `mysql-staging` en CI.
+* **Puntos Clave:** Subrayar que pasamos de `76` tests (`306` aserciones) en la 3ª defensa a **`107` tests (`640` aserciones)**, resolviendo además la brecha SQLite vs MySQL mediante el job `mysql-staging` en CI y formalizando revisión por pares previa al PR + PR de cierre en GitHub.
 * **Speech (Alan):**
-  > *"Protegemos todas las capacidades previas con un grupo dedicado de regresión de 24 tests ejecutado antes de cada cambio. La suite total creció de 76 a 104 pruebas con 610 aserciones al 100% en verde. Adicionalmente, cerramos una limitación de la tercera defensa incorporando en GitHub Actions un segundo job `mysql-staging` sobre MySQL 8.0 real para validar físicamente las restricciones de clave foránea del Kardex."*
+  > *"Protegemos todas las capacidades previas con un grupo dedicado de regresión de 24 tests ejecutado antes de cada cambio. La suite total creció de 76 a 107 pruebas con 640 aserciones al 100% en verde. Adicionalmente, cerramos una limitación de la tercera defensa incorporando en GitHub Actions un segundo job `mysql-staging` sobre MySQL 8.0 real para validar físicamente las restricciones de clave foránea del Kardex."*
 
 ---
 
-### SLIDE 19: Atributos de Calidad Medibles (HTTP `n=30` & Kernel `n=50`) y Accesibilidad
+### SLIDE 19: Atributos de Calidad Medibles (HTTP `n=30`, Kernel `n=50`) y Lighthouse WCAG AA
 * **Expositor:** Alan Troncoso & Luis Barrios
 * **Criterio Rúbrica:** **Criterio 9** (Atributos de calidad y accesibilidad).
-* **Documento Fuente Oficial:** [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sección 2 y [`scripts/medir-latencia.php`](../scripts/medir-latencia.php).
-* **Elementos Visuales:** Gráfico comparativo *Umbral RNF vs p95 HTTP Real (`n=30`)* + bloque resumen de Accesibilidad Verificada.
+* **Documento Fuente Oficial:** [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) Sección 2, [`scripts/medir-latencia.php`](../scripts/medir-latencia.php) y [`scripts/auditar-accesibilidad.mjs`](../scripts/auditar-accesibilidad.mjs).
+* **Elementos Visuales:** Gráfico comparativo *Umbral RNF vs p95 HTTP Real (`n=30`)* + tabla de auditoría Lighthouse `13.8.0`.
 
-#### Tabla Exacta para la Diapositiva (Fuente: `latencias-20261208-2347-resumen.txt` y `reporte-calidad-latencia.md`):
+#### Tabla Exacta para la Diapositiva (Fuente: `latencias-20261208-2347-resumen.txt` y `accesibilidad-20261212-resumen.txt`):
 | Operación Evaluada (MySQL Local) | HTTP `n=30` (Prom) | **HTTP `n=30` ($p95$)** | Kernel `n=50` ($p95$) | Umbral $p95$ | Estado |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Búsqueda POS (`/pos/search`)** | `45.63 ms` | **`56.23 ms`** | `6.91 ms` | $\le 150.00\text{ ms}$ | **CUMPLE** |
@@ -455,13 +455,13 @@ flowchart LR
 | **Checkout POS (`/pos/checkout`)** | `73.12 ms` | **`84.80 ms`** | `27.20 ms` | $\le 500.00\text{ ms}$ | **CUMPLE** |
 | **Dashboard Analítico (`/dashboard`)** | `95.46 ms` | **`155.96 ms`** | `45.46 ms` | $\le 300.00\text{ ms}$ | **CUMPLE** |
 
-**Accesibilidad y Ergonomía Verificadas en `resources/js/` (`RNF-ACC-01`):**
+**Auditoría Real Lighthouse 13.8.0 (`WCAG 2.1 AA`, Edge Headless) + Ergonomía (`RNF-ACC-01`):**
+* Puntaje real ejecutado: **`/login` `100/100`**, **`/pos` `100/100`**, **`/cajas` `100/100`** y **`/dashboard` `100/100`** (contraste `>= 4.5:1`, `<html lang="es">`, landmarks `<main>`/`skip-link`, `<label htmlFor>` en filtros y `role="img"` en 5 gráficos `Chart.js`), respaldado por `AccessibilityContractTest.php`.
 * Flujo de mostrador 100% por teclado (`14` badges `<kbd>`: `F2`, `F4`, `F6`, `F7`, `F8`, `F9`, `Enter`, `P`, `Esc`) + `H03TiemposCajaTest` (`3.41 s – 4.67 s <= 60 s`).
-* Semántica verificada: `39` `<label htmlFor>`, `7` `aria-label`, `5` alertas `role="alert"`, `2` regiones `aria-live`, `role="dialog"` con `aria-modal`, `79` `tabular-nums` y estados con icono + texto (no dependientes solo del color).
 
-* **Puntos Clave:** Explicar con transparencia la diferencia entre Kernel (`n=50`) y HTTP real (`n=30`): la medición HTTP incluye el costo completo de TCP loopback, sesión en BD y validación CSRF (`X-XSRF-TOKEN`), manteniéndose holgadamente por debajo de cada umbral.
+* **Puntos Clave:** Destacar que la auditoría Lighthouse no es declarativa: detectó en vivo el fallo `DEF-22` de controladores Chart.js y 27 ítems de contraste en `/dashboard` más etiquetas en `/cajas`, los cuales fueron corregidos y re-auditados hasta obtener `100/100` en las 4 rutas críticas.
 * **Speech (Alan / Luis):**
-  > *"Cumpliendo otra promesa de la tercera defensa, ampliamos `medir-latencia.php` para medir peticiones HTTP reales autenticadas contra `127.0.0.1:8000` y MySQL. Incluso pagando sesión y token CSRF, las 4 rutas críticas cumplen ampliamente sus umbrales p95, llegando a 155.96 ms en el Dashboard multi-mes frente a un máximo permitido de 300 ms. En accesibilidad, el mostrador opera íntegramente sin ratón mediante atajos de teclado verificados y semántica ARIA explícita en alertas, modales y etiquetas de formulario."*
+  > *"Cumpliendo con el Criterio 9 con métricas reales, ampliamos `medir-latencia.php` para medir peticiones HTTP autenticadas contra MySQL local y automatizamos Lighthouse 13.8.0 sobre Edge headless en `/login`, `/pos`, `/cajas` y `/dashboard`. En la primera auditoría detectamos y cerramos brechas reales de contraste, etiquetas `<label htmlFor>` y registro de controladores `Chart.js` en producción, alcanzando `100/100` en las cuatro rutas junto con operación 100% por teclado."*
 
 ---
 
@@ -479,7 +479,7 @@ flowchart LR
 | **Arqueo Ciego API/Props/Boletas (`DEF-21`)** | Cajero ve efectivo esperado antes de cerrar (`RSK-08`) | `CajaTurnoSecurityTest` (`403` `/caja/resumen`) + `BoletaTermicaTest` (`403` boleta previa) | **Verde** |
 | ***Manager Override* + `RateLimiter`** | Retiro no autorizado o fuerza bruta (`RSK-16`) | `RetiroCajaAndLockTest` (`403` sin/otro admin; `5/min` → `429`) | **Verde** |
 | **Confianza Cero en Precios (`ADR-03`)** | Manipulación de precios en request (`RSK-11`) | `POSTest::test_venta_ignora_precio_enviado_por_cliente` | **Verde** |
-| **Privacidad Props, Secretos y Datasets Ficticios** | Exposición de hashes, `.env` o PII (`RSK-14`) | `SPIKE-02` (`5` campos usuario), `.env` en `.gitignore`, `APP_DEBUG=false`, datos ficticios | **Verificado** |
+| **Privacidad Props, Secretos y Datasets Ficticios** | Exposición de hashes, `.env` o PII (`RSK-14`) | `SPIKE-02` (`5` campos usuario), `.env` en `.gitignore`, `.env.example` con `APP_DEBUG=false`, datos ficticios | **Verificado** |
 
 * **Puntos Clave:** Destacar que el resguardo del arqueo ciego se extendió de forma coherente hasta la boleta térmica (`GET /pos/boleta/{id}`): el cajero solo puede reimprimir la última boleta (`F6`), nunca enumerar ventas anteriores para calcular cuánto efectivo hay en gaveta.
 * **Speech (Alan):**
@@ -487,23 +487,23 @@ flowchart LR
 
 ---
 
-### SLIDE 21: Defectos Cerrados (`DEF-01`–`DEF-21`) y Riesgos Residuales (`RSK-01`–`RSK-20`)
+### SLIDE 21: Defectos Cerrados (`DEF-01`–`DEF-22`) y Riesgos Residuales (`RSK-01`–`RSK-20`)
 * **Expositor:** Rodrigo Bertolini (Product Owner)
 * **Criterio Rúbrica:** **Criterio 11** (Defectos y riesgos residuales).
 * **Documento Fuente Oficial:** [`riesgos/registro-riesgos-v1.md`](../riesgos/registro-riesgos-v1.md), [`guia-semana16.md`](guia-semana16.md) Sec. 8 y 23.
-* **Elementos Visuales:** Resumen de cierre de defectos `DEF-14/17/18/20/21` + tabla de riesgos residuales aceptados con continuidad.
+* **Elementos Visuales:** Resumen de cierre de defectos `DEF-14/17/18/20/21/22` + tabla de riesgos residuales aceptados con continuidad.
 
 #### Tabla Exacta para la Diapositiva:
 | ID | Tipo / Severidad | Situación / Riesgo | Estado / Tratamiento Vigente |
 | :---: | :--- | :--- | :--- |
 | **DEF-20** | Defecto Bloqueante (`P0`) | `migrate --seed` fallaba en limpio por `WithoutModelEvents`. | **Cerrado** (`SeederReproducibilityTest`) |
 | **DEF-21** | Defecto Seguridad (`P1`) | Exposición de `total_esperado` en `/caja/resumen/{id}` abierto al cajero. | **Cerrado** (`HTTP 403` · `CajaTurnoSecurityTest`) |
+| **DEF-22** | Defecto Build/WCAG (`P1`) | Faltaban controladores `ChartJS` en `Dashboard.jsx` + contraste/labels. | **Cerrado** (Lighthouse `100/100` · `AccessibilityContractTest`) |
 | **DEF-14/17/18** | Defectos Estab. (`P2`) | Concurrencia en retiro/cierre y verificación FK real en MySQL. | **Cerrado** (`lock_version` `409` + CI `mysql-staging`) |
 | **RSK-17** | Riesgo Residual (**Alto**) | Validación `H-01`/`H-03` de laboratorio/KLM sin piloto comercial prolongado. | **Abierto (protocolo listo):** [`protocolo-piloto-terreno.md`](../investigacion/protocolo-piloto-terreno.md) |
-| **RSK-19** | Riesgo Residual (**Medio**) | Escalabilidad del Dashboard sobre >100.000 boletas anuales. | **Controlado:** `p95=155.96 ms` HTTP; índices compuestos propuestos v1.1 |
-| **RSK-20** | Riesgo Residual (**Alto**) | Dependencia de conocimiento tácito al transferir a un tercero. | **Mitigado (`TRF` S17):** Manuales en español + acta `lista-transferencia.md` |
+| **RSK-19 / 20** | Riesgo Residual (**Medio/Alto**) | >100k boletas anuales y dependencia tácita en transferencia `TRF`. | **Controlado:** `p95=155.96 ms` + `lista-transferencia.md` |
 
-* **Puntos Clave:** Distinguir claramente entre defectos cerrados (`DEF-01` a `DEF-21`: cero bloqueantes abiertos) y riesgos residuales documentados con plan concreto de mitigación o continuidad (`RSK-17`, `RSK-19`, `RSK-20`).
+* **Puntos Clave:** Distinguir claramente entre defectos cerrados (`DEF-01` a `DEF-22`: cero bloqueantes abiertos) y riesgos residuales documentados con plan concreto de mitigación o continuidad (`RSK-17`, `RSK-19`, `RSK-20`).
 * **Speech (Rodrigo):**
   > *"Cerramos la entrega sin defectos bloqueantes o críticos abiertos: tanto `DEF-20` y `DEF-21` como las limitaciones de concurrencia y MySQL de la defensa anterior quedaron resueltas y probadas. Respecto a los riesgos residuales, aceptamos con total transparencia `RSK-17` —dejando listo el protocolo para piloto presencial con locatarios reales— y `RSK-19` frente a volúmenes masivos sobre cien mil boletas anuales."*
 
@@ -518,8 +518,8 @@ flowchart LR
 #### Tabla Exacta para la Diapositiva:
 | Gate | Condición Bloqueante de Liberación | Evidencia Verificable | Estado Hoy (S16) |
 | :---: | :--- | :--- | :---: |
-| **GATE-01** | Cero defectos bloqueantes o críticos abiertos. | `DEF-01` a `DEF-21` cerrados + seguimiento S15. | **Cumplido (`RC1`)** |
-| **GATE-02** | Flujos comprometidos (`PBI-01`–`PBI-05`, Boleta `F6`, Retiros `F7`) aprobados. | `104 passed (610 assertions)` en PHPUnit. | **Cumplido** |
+| **GATE-01** | Cero defectos bloqueantes o críticos abiertos. | `DEF-01` a `DEF-22` cerrados + seguimiento S15. | **Cumplido (`RC1`)** |
+| **GATE-02** | Flujos comprometidos (`PBI-01`–`PBI-05`, Boleta `F6`, Retiros `F7`) aprobados. | `107 passed (640 assertions)` en PHPUnit. | **Cumplido** |
 | **GATE-03** | Regresión prioritaria e integración continua en verde (`SQLite` + `MySQL 8`). | `24/24` `--group=regresion` + `.github/workflows/tests.yml`. | **Cumplido** |
 | **GATE-04** | Controles de seguridad Multi-Tenant, RBAC, precios y secretos verificados. | Suites de seguridad en verde + `.env` excluido. | **Cumplido** |
 | **GATE-05** | Despliegue reproducible, métricas $p95$ y escenario falla/recuperación probados. | `despliegue.md`, HTTP `n=30` (`4/4 CUMPLE`) y drill `mysqldump`. | **Cumplido** |
@@ -562,7 +562,7 @@ flowchart LR
 | Integrante | Aporte Significativo Propio (Ramas / Código / Docs) | Revisión Cruzada Realizada | Efecto Medible en `v1.0.0-rc1` | Bitácora |
 | :--- | :--- | :--- | :--- | :--- |
 | **Leonel Ayala** | `DashboardController`, `DEF-20`, `DemoVentasHistoricasSeeder`, `retiros_caja` + `Override` + `lock_version`, `despliegue.md`, `recuperacion.md`. | `DEF-21` en `Caja`/`POS`, `Dashboard.jsx`, `BoletaTermicaModal.jsx`. | Analítica portable, deploy limpio y respaldo/restore UTF-8 (`0` desfases). | [`leonel-ayala.md`](../bitacoras/semana-16/leonel-ayala.md) |
-| **Alan Troncoso** | Auditoría `DEF-21`, CI `mysql-staging`, `medir-latencia.php` HTTP, `RetiroCajaAndLockTest` (`10`), `BoletaTermicaTest` (`5`), `trazabilidad.csv`. | `POSController@boleta` (`403` cajero) y `CajaController@retirar`. | `104/104` tests (`610` aserciones), `p95 <= 155.96 ms` HTTP, `57/57` trazabilidad. | [`alan-troncoso.md`](../bitacoras/semana-16/alan-troncoso.md) |
+| **Alan Troncoso** | Auditoría `DEF-21`, CI `mysql-staging`, `medir-latencia.php` HTTP, `auditar-accesibilidad.mjs`, `RetiroCajaAndLockTest` (`10`), `BoletaTermicaTest` (`5`), `AccessibilityContractTest` (`3`), `trazabilidad.csv`. | `POSController@boleta` (`403` cajero) y `CajaController@retirar`. | `107/107` tests (`640` aserciones), `p95 <= 155.96 ms` HTTP, Lighthouse `100/100`, `58/58` trazabilidad. | [`alan-troncoso.md`](../bitacoras/semana-16/alan-troncoso.md) |
 | **Luis Barrios** | `Dashboard.jsx` (`Chart.js`, sin jerga `RF`), `BoletaTermicaModal.jsx` (`58/80 mm`), `POS/Index.jsx` (`F7` `Override`), `manual-usuario.md`. | Payloads de boleta (`SKU` + Neto/IVA) en `POS` y `Cajas`. | UX comprensible para PYME, accesibilidad (`14` `<kbd>`) e impresión aislada. | [`luis-barrios.md`](../bitacoras/semana-16/luis-barrios.md) |
 | **Rodrigo Bertolini** | Alcance `PBI-05` / `STAB-INC3`, `NOTAS-VERSION.md`, `lista-transferencia.md`, `protocolo-piloto-terreno.md`, riesgos y guión S18. | Detección de error rollback en `docs/recuperacion.md` y coherencia comercial. | Cierre de alcance con `GATE-01..06` y paquete transferible íntegro. | [`rodrigo-bertolini.md`](../bitacoras/semana-16/rodrigo-bertolini.md) |
 
@@ -583,8 +583,8 @@ flowchart LR
 | :---: | :--- | :--- |
 | **✓ (`RC1`)** | Versión candidata e historial trazables (`24006b5` · `27430b4` · `345fd94`). | `NOTAS-VERSION.md` |
 | **✓** | Alcance `PBI-01`–`PBI-05` + Boleta Térmica + Retiros `Override` + `0` defectos bloqueantes. | `PBI-01..05.md` / `trazabilidad.csv` |
-| **✓** | Regresión `24/24`, Suite `104/104` (`610` aserciones), `mysql-staging` y `npm run build` (`0` errores). | `reporte-calidad-latencia.md` |
-| **✓** | Latencias HTTP `n=30` & Kernel `n=50` bajo umbral + Accesibilidad + Drill falla/recuperación. | `mediciones/` + `recuperacion.md` |
+| **✓** | Regresión `24/24`, Suite `107/107` (`640` aserciones), `mysql-staging` y `npm run build` (`0` errores). | `reporte-calidad-latencia.md` |
+| **✓** | Latencias HTTP `n=30` & Kernel `n=50` bajo umbral + Lighthouse WCAG AA (`100/100`) + Drill falla/recuperación. | `mediciones/` + `recuperacion.md` |
 | **✓** | Paquete documental completo en español (`0` enlaces rotos) + `USO-IA.md` + `bitacoras/semana-16/`. | `guia-semana16.md` Anexo B |
 | **Pend. S15 / S17** | Acta oficial S15 (si aplica) + ejecución externa `TRF-01`–`TRF-05` en S17 para emitir tag `v1.0.0`. | `lista-transferencia.md` |
 
@@ -626,7 +626,7 @@ sequenceDiagram
     Note over AT,App: Bloque 4 (6:00 - 8:00): Seguridad 403 y Suites en Consola
     AT->>App: Demuestra HTTP 403 de cajero en /inventory o retiro sin credenciales Admin
     AT->>App: Consola: php artisan test --group=regresion (24 passed)
-    AT->>App: Consola: php artisan test (104 passed, 610 assertions) + validar-trazabilidad.php (57)
+    AT->>App: Consola: php artisan test (107 passed, 640 assertions) + validar-trazabilidad.php (58)
 ```
 
 ---

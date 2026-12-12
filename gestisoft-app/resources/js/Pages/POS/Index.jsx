@@ -867,7 +867,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
                                                     <span className="font-bold text-indigo-700 tabular-nums">
                                                         ${product.price.toLocaleString('es-CL')}
                                                     </span>
-                                                    <span className="block text-[11px] text-gray-400">
+                                                    <span className="block text-[11px] text-gray-600">
                                                         <kbd className="hidden sm:inline font-mono font-bold bg-gray-100 px-1 py-0.5 rounded text-[10px] mr-1">Enter</kbd>
                                                         para agregar
                                                     </span>
@@ -904,14 +904,14 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
 
                                 <div className="divide-y divide-gray-100 overflow-y-auto max-h-[420px]">
                                     {cart.length === 0 ? (
-                                        <div className="p-12 text-center text-gray-400 flex flex-col items-center justify-center">
-                                            <div className="w-16 h-16 mb-3 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-300">
+                                        <div className="p-12 text-center text-gray-600 flex flex-col items-center justify-center">
+                                            <div className="w-16 h-16 mb-3 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-500">
                                                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                                 </svg>
                                             </div>
-                                            <p className="font-semibold text-gray-600 text-sm">El carrito de compras está vacío</p>
-                                            <p className="text-xs text-gray-400 mt-1 max-w-xs">
+                                            <p className="font-semibold text-gray-700 text-sm">El carrito de compras está vacío</p>
+                                            <p className="text-xs text-gray-600 mt-1 max-w-xs">
                                                 {turnoActivo
                                                     ? 'Escanee un código de barras o use el buscador para añadir artículos a la venta.'
                                                     : 'Abra un turno de caja para comenzar a operar el punto de venta.'}
@@ -1114,7 +1114,7 @@ export default function Index({ auth, turnoActivo: initialTurnoActivo, ultimaBol
                                     >
                                         <span className="text-2xl mb-1">{metodo.icon}</span>
                                         <span className="text-sm">{metodo.label}</span>
-                                        <span className="text-[10px] text-gray-400 font-normal mt-0.5">{metodo.desc}</span>
+                                        <span className="text-[10px] text-gray-600 font-normal mt-0.5">{metodo.desc}</span>
                                     </button>
                                 );
                             })}
