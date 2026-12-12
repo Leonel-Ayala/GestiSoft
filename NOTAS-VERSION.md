@@ -2,7 +2,7 @@
 
 **Producto:** GestiSoft — Sistema SaaS Multi-Tenant de Punto de Venta (POS), Inventario y Analítica Comercial  
 **Versión Candidata:** `v1.0.0-rc1` (sucesora de `v0.2.0-rc3`)  
-**Fecha de Emisión:** 2026-12-08  
+**Fecha de Emisión:** 2026-12-12  
 **Equipo Autor:** Grupo 6 — Rodrigo Bertolini (PO / Backend), Alan Troncoso (SM / QA & Seguridad), Luis Barrios (Frontend / UI-UX), Leonel Ayala (Fullstack / DB & Release)  
 **Estado de Liberación:** **Release Candidate (`RC1`)** — Pendiente únicamente de la prueba independiente de transferencia por terceros (`TRF-01` a `TRF-05`) en Semana 17 para emitir el tag final `v1.0.0`.
 
@@ -30,6 +30,7 @@ Se reemplaza la vista en construcción de `/dashboard` por un panel analítico g
 * **Medición HTTP/cURL End-to-End (`127.0.0.1:8000`):** [`scripts/medir-latencia.php`](scripts/medir-latencia.php) ahora mide latencias reales sobre servidor HTTP (incluyendo sesión, CSRF y MySQL), obteniendo $p95 \le 155.96\text{ ms}$ en los 4 flujos críticos (`reporte-calidad-latencia.md`).
 * **DEF-20 (Crítico de Despliegue):** Eliminación de `WithoutModelEvents` en [`DatabaseSeeder.php`](gestisoft-app/database/seeders/DatabaseSeeder.php) (que impedía ejecutar `php artisan migrate --seed` en instalaciones limpias al desactivar `HasNegocio`), protección contra sobreescritura de stock al re-ejecutar [`NegociosYProductosSeeder.php`](gestisoft-app/database/seeders/NegociosYProductosSeeder.php), e incorporación del seeder determinista e idempotente [`DemoVentasHistoricasSeeder.php`](gestisoft-app/database/seeders/DemoVentasHistoricasSeeder.php) con 105 días de historial y retiros parciales de ejemplo para `Completos Hugo` y `PokéStore TCG & Coleccionables` (respetando al 100% el invariante `Product.stock == SUM(MovimientoStock.diferencia)`), manteniendo `Heladería Dulce Crema` y `Boutique Urbana` sin ventas para demostración de `AC-11`.
 * **DEF-21 (Seguridad Arqueo Ciego `ADR-04`):** Bloqueo `HTTP 403` en `GET /caja/resumen/{id}` si un cajero consulta su propio turno mientras permanece `abierto`, omisión de `ventas_efectivo`, `monto_retiros` y `total_esperado` en `GET /caja/estado` y props de `POSController@index` para rol `cajero`, y refuerzo explícito de `negocio_id` en el filtro de cajeros de `CajaController@index`.
+* **DEF-22 y Hardening Final Pre-Transferencia (`2026-12-12`):** Registro explícito de `BarController`, `LineController` y `DoughnutController` en `Dashboard.jsx` para evitar fallas en el bundle de producción Vite 8; actualización de [`composer.json`](gestisoft-app/composer.json) a `"php": "^8.4"` sincronizado en `composer.lock`; configuración segura por defecto en [`.env.example`](gestisoft-app/.env.example) (`APP_DEBUG=false`, `APP_LOCALE=es`, `LOG_LEVEL=info`); mejoras WCAG 2.1 AA (contraste, `<label htmlFor>`, landmarks `<main>` / `skip-link`, `role="img"` en gráficos) auditadas con Lighthouse 13.8.0 (**`100/100`** en `/login`, `/pos`, `/cajas` y `/dashboard`) y blindadas por [`AccessibilityContractTest.php`](gestisoft-app/tests/Feature/AccessibilityContractTest.php) (`107` pruebas / `640` aserciones en verde).
 
 ### 1.3 Paquete de Liberación, Operación y Transferencia (Semana 16–17)
 Incorporación de la documentación operativa completa exigida para la entrega final:

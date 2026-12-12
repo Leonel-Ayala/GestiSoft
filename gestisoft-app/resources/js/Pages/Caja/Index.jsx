@@ -380,15 +380,15 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                     {/* Tarjetas Secundarias de Desglose por Medio de Pago y Estado */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
-                            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Turnos Totales</p>
+                            <p className="text-[11px] font-bold text-gray-600 uppercase tracking-wider">Turnos Totales</p>
                             <p className="text-2xl font-extrabold text-gray-900 mt-1">{metrics.total_turnos}</p>
-                            <span className="text-[11px] text-gray-400">Registrados</span>
+                            <span className="text-[11px] text-gray-600">Registrados</span>
                         </div>
 
                         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
                             <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Turnos Abiertos</p>
-                            <p className="text-2xl font-extrabold text-emerald-600 mt-1">{metrics.turnos_abiertos}</p>
-                            <span className="text-[11px] text-emerald-600/80 font-semibold">En operación</span>
+                            <p className="text-2xl font-extrabold text-emerald-700 mt-1">{metrics.turnos_abiertos}</p>
+                            <span className="text-[11px] text-emerald-700 font-semibold">En operación</span>
                         </div>
 
                         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
@@ -396,7 +396,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                 <span>💵</span> Efectivo
                             </p>
                             <p className="text-lg font-extrabold text-gray-900 mt-1 tabular-nums">{formatMoney(metrics.total_efectivo)}</p>
-                            <span className="text-[11px] text-gray-400">En gaveta física</span>
+                            <span className="text-[11px] text-gray-600">En gaveta física</span>
                         </div>
 
                         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
@@ -404,7 +404,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                 <span>💳</span> Débito
                             </p>
                             <p className="text-lg font-extrabold text-gray-900 mt-1 tabular-nums">{formatMoney(metrics.total_debito || 0)}</p>
-                            <span className="text-[11px] text-gray-400">POS electrónico</span>
+                            <span className="text-[11px] text-gray-600">POS electrónico</span>
                         </div>
 
                         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
@@ -412,7 +412,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                 <span>💳</span> Crédito
                             </p>
                             <p className="text-lg font-extrabold text-gray-900 mt-1 tabular-nums">{formatMoney(metrics.total_credito || 0)}</p>
-                            <span className="text-[11px] text-gray-400">POS electrónico</span>
+                            <span className="text-[11px] text-gray-600">POS electrónico</span>
                         </div>
 
                         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
@@ -420,7 +420,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                 <span>📲</span> Transferencia
                             </p>
                             <p className="text-lg font-extrabold text-gray-900 mt-1 tabular-nums">{formatMoney(metrics.total_transferencia || 0)}</p>
-                            <span className="text-[11px] text-gray-400">Cta. Bancaria</span>
+                            <span className="text-[11px] text-gray-600">Cta. Bancaria</span>
                         </div>
                     </div>
 
@@ -429,7 +429,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                         <form onSubmit={aplicarFiltros} className="flex flex-wrap items-end gap-4">
                             <div className="flex-1 min-w-[220px]">
                                 <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-xs font-semibold text-gray-600">
+                                    <label htmlFor="caja-filtro-fecha" className="block text-xs font-semibold text-gray-600">
                                         Fecha de Apertura
                                     </label>
                                     <div className="flex flex-wrap items-center gap-1">
@@ -472,6 +472,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                     </div>
                                 </div>
                                 <input
+                                    id="caja-filtro-fecha"
                                     type="date"
                                     value={filtroFecha}
                                     onChange={(e) => setFiltroFecha(e.target.value)}
@@ -480,10 +481,11 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                             </div>
 
                             <div className="w-48">
-                                <label className="block text-xs font-semibold text-gray-600 mb-1">
+                                <label htmlFor="caja-filtro-estado" className="block text-xs font-semibold text-gray-600 mb-1">
                                     Estado del Turno
                                 </label>
                                 <select
+                                    id="caja-filtro-estado"
                                     value={filtroEstado}
                                     onChange={(e) => setFiltroEstado(e.target.value)}
                                     className="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-xs"
@@ -495,10 +497,11 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                             </div>
 
                             <div className="w-52">
-                                <label className="block text-xs font-semibold text-gray-600 mb-1">
+                                <label htmlFor="caja-filtro-cajero" className="block text-xs font-semibold text-gray-600 mb-1">
                                     Cajero / Responsable
                                 </label>
                                 <select
+                                    id="caja-filtro-cajero"
                                     value={filtroCajero}
                                     onChange={(e) => setFiltroCajero(e.target.value)}
                                     className="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-xs"
@@ -654,13 +657,13 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="14" className="px-6 py-12 text-center text-sm text-gray-400">
+                                            <td colSpan="14" className="px-6 py-12 text-center text-sm text-gray-600">
                                                 <div className="flex flex-col items-center">
-                                                    <svg className="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg className="w-12 h-12 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                                     </svg>
                                                     <p className="font-semibold text-gray-700">No se encontraron turnos de caja</p>
-                                                    <p className="text-xs text-gray-400 mt-0.5">Los turnos se crearán automáticamente a medida que los cajeros abran caja en el POS.</p>
+                                                    <p className="text-xs text-gray-600 mt-0.5">Los turnos se crearán automáticamente a medida que los cajeros abran caja en el POS.</p>
                                                 </div>
                                             </td>
                                         </tr>
@@ -686,7 +689,7 @@ export default function Index({ auth, turnos, filters, metrics, cajeros = [] }) 
                                                     ? 'bg-indigo-600 text-white'
                                                     : link.url
                                                     ? 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                                                    : 'text-gray-300 cursor-not-allowed'
+                                                    : 'text-gray-500 cursor-not-allowed'
                                             }`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}
                                         />

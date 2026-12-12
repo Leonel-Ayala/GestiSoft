@@ -18,21 +18,24 @@
 | :--- | :--- | :--- |
 | **Aprender** | Procesar observaciones de la 3.ª defensa y ejecutar auditoría técnica de pre-liberación. | Sección 2 (pendiente acta S15) + cierre de `DEF-20` y `DEF-21`. |
 | **Enfocar** | Cerrar el Product Backlog (`PBI-05`) sin romper invariantes y fijar criterios bloqueantes **Go/No-Go**. | [`PBI-05.md`](../producto/backlog/PBI-05.md) + Sección 6 y 7 (`GATE-01`–`GATE-06`). |
-| **Liberar** | Construir, probar en limpio, medir latencias y empaquetar una versión candidata identificable. | `v1.0.0-rc1` + [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) + `104` tests verdes + CI `mysql-staging`. |
+| **Liberar** | Construir, probar en limpio, medir latencias y empaquetar una versión candidata identificable. | `v1.0.0-rc1` + [`NOTAS-VERSION.md`](../NOTAS-VERSION.md) + `107` tests verdes + CI `mysql-staging`. |
 | **Transferir** | Documentar instalación, uso, operación y recuperación para ejecución independiente por terceros. | [`despliegue.md`](despliegue.md), [`manual-usuario.md`](manual-usuario.md), [`manual-operacion.md`](manual-operacion.md), [`recuperacion.md`](recuperacion.md), [`lista-transferencia.md`](../evidencias/lista-transferencia.md). |
 
 ---
 
 ## 2. Retroalimentación de la Tercera Defensa (Semana 15)
 
-> **Declaración explícita de estado:** Al cierre de esta preparación de Semana 16, el equipo aún no ha recibido la rúbrica oficial evaluada de la 3.ª defensa (Semana 15). Para no simular hechos ni inventar observaciones ficticias, los hallazgos de auditoría interna previos a la liberación se registran como `DEF-20` y `DEF-21`, dejando esta tabla lista para incorporar las observaciones docentes oficiales apenas sean entregadas.
+> **Declaración explícita de estado:** Al cierre de esta preparación pre-defensa, el equipo aún no ha recibido la rúbrica oficial evaluada de la 3.ª defensa (Semana 15). Para no simular hechos ni inventar observaciones docentes ficticias, se deja trazado el pendiente formal junto al registro de los compromisos técnicos asumidos en la Defensa 3 (Slide 26) y los hallazgos detectados en auditoría interna previa a la liberación (`DEF-20`, `DEF-21` y `DEF-22`).
 
-| ID | Observación Verificable | Severidad | Decisión / Acción | Evidencia |
+| ID | Observación / Compromiso Verificable | Severidad | Decisión / Acción | Evidencia |
 | :---: | :--- | :---: | :--- | :--- |
-| **OBS-S15-PEND** | Retroalimentación oficial docente de Semana 15 pendiente de recepción. | Informativa | Registrar cada observación apenas se publique la rúbrica S15 y vincular a PR o decisión antes de `v1.0.0`. | Pendiente recepción rúbrica S15 |
-| **AUD-INT-01** | Auditoría interna detectó que `DatabaseSeeder` desactivaba eventos de modelo (`WithoutModelEvents`), fallando `migrate --seed` en entorno limpio (`DEF-20`). | Bloqueante | Corregido en `DatabaseSeeder.php`, `NegociosYProductosSeeder.php` y creación de `DemoVentasHistoricasSeeder.php`. | `SeederReproducibilityTest.php` |
-| **AUD-INT-02** | Auditoría interna detectó exposición residual de `total_esperado` al cajero en `/caja/resumen/{id}` abierto y `/caja/estado` (`DEF-21`). | Alta | Bloqueo `403` para resumen de turno abierto por cajero y omisión de saldo esperado en API/props del cajero. | `CajaTurnoSecurityTest::test_cajero_no_puede_ver_resumen_de_su_propio_turno_abierto_por_arqueo_ciego` |
-| **AUD-INT-03** | La ruta `/dashboard` mostraba la pantalla "En construcción", dejando inconcluso `PBI-05` (`RF-12`, `RF-13`). | Media / Valor | Implementación completa de `PBI-05` (`DashboardController.php` + `Dashboard.jsx` con `Chart.js`). | `DashboardTest.php` (9 tests verdes) |
+| **OBS-S15-PEND** | Retroalimentación oficial docente de Semana 15 aún no emitida (`[COMPLETAR: fecha y medio de consulta enviada a docentes]`). | Informativa | Registrar cada observación apenas se publique la rúbrica S15 y vincular a PR o decisión antes de emitir `v1.0.0`. | Pendiente recepción rúbrica S15 |
+| **PROM-DEF3-01** | Compromiso Slide 26 Def. 3: completar Dashboard estadístico (`PBI-05`), manteniendo `/dashboard` sin códigos internos `RF` visibles al dueño. | Media / Valor | Implementación completa de `DashboardController.php` + `Dashboard.jsx` con micro-guías en español y `BarController`/`LineController`/`DoughnutController` (`DEF-22`). | `DashboardTest.php` (`9` tests) + `AccessibilityContractTest.php` |
+| **PROM-DEF3-02** | Compromiso Slide 26 + Limitación #1 Def. 3: implementar retiros parciales de efectivo y concurrencia de caja (`DEF-14`). | Alta | Tabla `retiros_caja`, autorización *Manager Override* de Administrador en `F7`/`/cajas`, turno abierto obligatorio (`422`) y `lock_version` (`HTTP 409`). | `RetiroCajaAndLockTest.php` (`10` tests verdes) |
+| **PROM-DEF3-03** | Limitación #2 Def. 3 (`DEF-18`): comprobar integridad referencial `restrictOnDelete()` sobre MySQL 8 real de staging. | Alta | Nuevo job `mysql-staging` (`mysql:8.0`) en `.github/workflows/tests.yml` + prueba física InnoDB. | `MysqlReferentialIntegrityTest.php` (`2` tests verdes) |
+| **PROM-DEF3-04** | Limitación #3 Def. 3: medir latencias end-to-end vía HTTP real con sesión/CSRF y navegador (`Lighthouse`). | Media | Extensión HTTP/cURL de `scripts/medir-latencia.php` ($n=30$) y auditoría Lighthouse WCAG 2.1 AA en `scripts/auditar-accesibilidad.mjs`. | `latencias-20261208-2347-resumen.txt` + `accesibilidad-20261212-resumen.txt` |
+| **AUD-INT-01** | Auditoría interna detectó que `DatabaseSeeder` desactivaba `HasNegocio` (`WithoutModelEvents`), fallando `migrate --seed` en limpio (`DEF-20`). | Bloqueante | Corregido en `DatabaseSeeder.php`, `NegociosYProductosSeeder.php` y creación de `DemoVentasHistoricasSeeder.php`. | `SeederReproducibilityTest.php` |
+| **AUD-INT-02** | Auditoría interna detectó exposición residual de `total_esperado` al cajero en `/caja/resumen/{id}` abierto (`DEF-21`). | Alta | Bloqueo `403` para resumen abierto al cajero y omisión de saldo esperado en API/props y boletas previas (`F6`). | `CajaTurnoSecurityTest.php` + `BoletaTermicaTest.php` |
 
 ---
 
@@ -40,7 +43,7 @@
 
 | Tipo | Práctica Observada | Acción Verificable | Responsable / Fecha |
 | :--- | :--- | :--- | :--- |
-| **Mantener** | Suite de regresión separada (`--group=regresion`) y CI verde antes de fusionar. | Exigir `24/24` regresión + `104/104` suite completa + job `mysql-staging` en verde. | Alan Troncoso / S16–S17 |
+| **Mantener** | Suite de regresión separada (`--group=regresion`) y CI verde antes de fusionar. | Exigir `24/24` regresión + `107/107` suite completa + job `mysql-staging` en verde. | Alan Troncoso / S16–S17 |
 | **Corregir** | Seeders no probados contra base de datos limpia en CI. | Incorporar `SeederReproducibilityTest` y `MysqlReferentialIntegrityTest` en GitHub Actions. | Leonel Ayala / S16 (Completado) |
 | **Detener** | Dejar vistas con textos "En construcción" o postergar estabilización prometida en Defensa 3. | Completar `PBI-05`, boleta térmica (`F6`), retiros parciales con autorización Admin (`F7` / `/cajas`), `lock_version` (`HTTP 409`), medición HTTP y paquete documental en español (`NOTAS-VERSION.md`, `USO-IA.md`). | Luis Barrios / S16 (Completado) |
 | **Comenzar** | Ensayo real de instalación, uso y recuperación por un revisor externo sin guía oral. | Ejecutar protocolo `TRF-01` a `TRF-05` en Semana 17 y corregir cualquier brecha en manuales. | Rodrigo Bertolini y Equipo / S17 |
@@ -92,7 +95,7 @@
 | ID | Condición Bloqueante de Liberación | Prueba / Evidencia | Estado |
 | :---: | :--- | :--- | :---: |
 | **GATE-01** | Cero defectos bloqueantes o críticos abiertos. | Catálogo `DEF-01` a `DEF-21` cerrados; verificación S17 si surgen observaciones S15. | **Cumplido (`RC1`)** |
-| **GATE-02** | Flujos comprometidos (`PBI-01` a `PBI-05`, Retiros Admin/`Override` `F7` y Boleta Térmica `F6`) cumplen aceptación. | `104 passed (610 assertions)` incluyendo `BoletaTermicaTest`, `RetiroCajaAndLockTest`, `MysqlReferentialIntegrityTest`, `DashboardTest` y `SeederReproducibilityTest`. | **Cumplido** |
+| **GATE-02** | Flujos comprometidos (`PBI-01` a `PBI-05`, Retiros Admin/`Override` `F7` y Boleta Térmica `F6`) cumplen aceptación. | `107 passed (640 assertions)` incluyendo `BoletaTermicaTest`, `RetiroCajaAndLockTest`, `MysqlReferentialIntegrityTest`, `DashboardTest`, `SeederReproducibilityTest` y `AccessibilityContractTest`. | **Cumplido** |
 | **GATE-03** | Regresión prioritaria e integración continua en verde (`sqlite` + `mysql:8.0`). | `php artisan test --group=regresion` (`24 passed`) + `.github/workflows/tests.yml` (`phpunit` + `mysql-staging`). | **Cumplido** |
 | **GATE-04** | Controles de seguridad Multi-Tenant, RBAC, precios y secretos verificados. | `MultiTenantSecurityTest`, `RoleSecurityTest`, `CajaTurnoSecurityTest`, `RetiroCajaAndLockTest` + `.gitignore` `.env`. | **Cumplido** |
 | **GATE-05** | Despliegue limpio reproducible y métricas de calidad bajo umbral (Kernel y HTTP). | `docs/despliegue.md` + `php scripts/medir-latencia.php --base=http://127.0.0.1:8000 --n=30` (`4/4` `CUMPLE`). | **Cumplido** |
@@ -106,6 +109,7 @@
 | :---: | :--- | :---: | :--- |
 | **DEF-20** | `php artisan migrate --seed` en base limpia fallaba con `NOT NULL constraint failed: products.negocio_id` por `WithoutModelEvents` en `DatabaseSeeder.php`. | **Bloqueante (P0)** | Eliminado `WithoutModelEvents`, protegido stock en re-seed y creado `DemoVentasHistoricasSeeder.php`. Verificado por `SeederReproducibilityTest`. |
 | **DEF-21** | Cajero autenticado con turno abierto podía consultar `GET /caja/resumen/{id}` o inspeccionar `ventas_efectivo`/`total_esperado` en `GET /caja/estado`. | **Alta (P1)** | `403` mientras el turno está abierto y omisión de saldo esperado al rol `cajero`. Verificado por `CajaTurnoSecurityTest`. |
+| **DEF-22** | Auditoría Lighthouse sobre el build de producción Vite 8 detectó que faltaba registrar `BarController`, `LineController` y `DoughnutController` en `Dashboard.jsx` (`ChartJS.register`), impidiendo montar `/dashboard` en bundle compilado, junto a brechas de contraste/etiquetas en `/cajas` y `/pos`. | **Alta (P1)** | Registrados los 3 controladores en `Dashboard.jsx`, corregido contraste WCAG AA y etiquetas `<label htmlFor>` + landmarks; validado con **`100/100`** Lighthouse en `/login`, `/pos`, `/cajas` y `/dashboard` + `AccessibilityContractTest`. |
 | **DEF-01..19** | Defectos históricos de Incrementos 1 y 2 (precios cliente, Kardex cascada, props Inertia, concurrencia caja). | **Cerrados** | Trazados en [`docs/guia-semana14.md`](guia-semana14.md) y verificados por la suite de regresión. |
 
 ---
@@ -149,19 +153,21 @@
 
 ## 12. CI, Construcción y Control de Cambios
 
+> **Política verificable de revisión por pares ([`acuerdo-equipo.md`](acuerdo-equipo.md) §3):** Todo cambio pasa primero por revisión colectiva previa del equipo antes del merge técnico ejecutado por **Leonel Ayala**, respaldado por los checks automáticos de [GitHub Actions (`tests.yml`)](https://github.com/Leonel-Ayala/GestiSoft/actions/workflows/tests.yml) y formalizado mediante Pull Request aprobado en GitHub para el cierre de endurecimiento (`fix/hardening-defensa4-accesibilidad-composer` → `main`).
+
 | Control | Cuándo | Criterio Esperado | Evidencia |
 | :--- | :--- | :--- | :--- |
 | **Compilación Frontend** | Antes de cada release | `npm run build` sin errores Vite/React. | `public/build/manifest.json` (`1005` módulos, `0` errores) |
-| **Suite de Regresión** | Cada PR/push y release | `24/24` pruebas del grupo `regresion` en verde. | `.github/workflows/tests.yml` |
-| **Suite Completa y MySQL Staging** | Cada PR/push y release | `104/104` pruebas (`610` aserciones) en verde + job `mysql-staging` (`mysql:8.0`). | Salida PHPUnit local y CI |
-| **Trazabilidad Bidireccional** | Pre-release | `0` referencias rotas en CSV (`57` filas). | `scripts/validar-trazabilidad.php` (`57` filas) |
-| **Identidad Versionada** | En RC y Release | Tag Git coincide con `NOTAS-VERSION.md`. | `v1.0.0-rc1` (luego `v1.0.0` en S17) |
+| **Suite de Regresión** | Cada PR/push y release | `24/24` pruebas del grupo `regresion` en verde. | [`.github/workflows/tests.yml`](https://github.com/Leonel-Ayala/GestiSoft/actions/workflows/tests.yml) |
+| **Suite Completa y MySQL Staging** | Cada PR/push y release | `107/107` pruebas (`640` aserciones) en verde + job `mysql-staging` (`mysql:8.0`). | Salida PHPUnit local y CI |
+| **Trazabilidad Bidireccional** | Pre-release | `0` referencias rotas en CSV (`58` filas). | `scripts/validar-trazabilidad.php` (`58` filas) |
+| **Identidad Versionada** | En RC y Release | Tag Git coincide con `NOTAS-VERSION.md`. | `v1.0.0-rc1` (luego `v1.0.0` en S17 tras `TRF`) |
 
 ---
 
 ## 13. Escenarios de Calidad Medibles
 
-Detalle completo en [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) (mediciones HTTP reales $n=30$ sobre `127.0.0.1:8000` y referencia Kernel $n=50$):
+Detalle completo en [`evidencias/reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) (mediciones HTTP reales $n=30$ sobre `127.0.0.1:8000`, referencia Kernel $n=50$ y auditoría Lighthouse 13.8.0):
 
 | ID | Atributo y Condición | Medida / Umbral | Método / Evidencia |
 | :---: | :--- | :---: | :--- |
@@ -169,7 +175,7 @@ Detalle completo en [`evidencias/reporte-calidad-latencia.md`](../evidencias/rep
 | **RNF-PERF-02** | Checkout POS (`/pos/checkout`) con transacción y Kardex. | $p95 \le 500\text{ ms}$ | HTTP $n=30$: **$p95 = 84.80\text{ ms}$** (Kernel: `27.20 ms`) — **CUMPLE** |
 | **RNF-PERF-03** | Carga de Dashboard Analítico (`/dashboard`) sobre historial multi-mes. | $p95 \le 300\text{ ms}$ | HTTP $n=30$: **$p95 = 155.96\text{ ms}$** (Kernel: `45.46 ms`) — **CUMPLE** |
 | **RNF-EFI-01** | Apertura y cierre de caja (`H-03`, KLM + sistema). | $\le 60\text{ s}$ | `H03TiemposCajaTest`: **3.41 s – 4.67 s (CUMPLE)** |
-| **RNF-ACC-01** | Flujo de venta, boleta térmica y retiros POS operable sin ratón (`F2`, `F4`, `F6`, `F7`, `Enter`, `F8`, `F9`, `Esc`). | 100% teclado | Verificación funcional en `POS/Index.jsx` y `BoletaTermicaModal.jsx` |
+| **RNF-ACC-01** | Accesibilidad WCAG 2.1 AA, contraste $\ge 4.5:1$, landmarks, etiquetas y operación 100% por teclado en `/login`, `/pos`, `/cajas` y `/dashboard`. | Lighthouse $\ge 90/100$ | **Lighthouse 13.8.0: `100/100` en las 4 rutas críticas** ([`accesibilidad-20261212-resumen.txt`](../producto/semana-16/mediciones/accesibilidad-20261212-resumen.txt)) + [`AccessibilityContractTest.php`](../gestisoft-app/tests/Feature/AccessibilityContractTest.php) |
 
 ---
 
@@ -180,8 +186,8 @@ Detalle completo en [`evidencias/reporte-calidad-latencia.md`](../evidencias/rep
 | **Validación de Entradas y Errores** | Inyección, montos manipulados, rangos invertidos | `POSTest`, `InventoryTest`, `DashboardTest` | **Verde** |
 | **Aislamiento y RBAC** | Acceso cruzado entre negocios o roles | `MultiTenantSecurityTest`, `RoleSecurityTest`, `CajaTurnoSecurityTest` (`DEF-21`) | **Verde** |
 | **Datos Ficticios Mínimos** | Exposición de datos personales o reales | Seeders usan comercios y personas ficticias; `HandleInertiaRequests` expone solo 5 campos | **Verificado** |
-| **Gestión de Secretos** | Credenciales en repositorio | `.env` ignorado por `.gitignore`; `.env.example` sin contraseñas; `APP_DEBUG=false` en demo | **Verificado** |
-| **Dependencias Fijadas** | Deriva de versiones | `composer.lock` y `package-lock.json` versionados | **Verificado** |
+| **Gestión de Secretos** | Credenciales en repositorio | `.env` ignorado por `.gitignore`; `.env.example` sin contraseñas y con `APP_DEBUG=false` por defecto | **Verificado** |
+| **Dependencias Fijadas** | Deriva de versiones | `composer.json` exige `php: ^8.4` alineado a `composer.lock` y `package-lock.json` | **Verificado** |
 
 ---
 
@@ -189,9 +195,9 @@ Detalle completo en [`evidencias/reporte-calidad-latencia.md`](../evidencias/rep
 
 | Elemento | Especificación Verificable | Ubicación / Evidencia |
 | :--- | :--- | :--- |
-| **Entorno objetivo** | Entorno local/académico controlado (Windows/Linux), PHP >= 8.4, MySQL 8/MariaDB, Node >= 22. | [`docs/despliegue.md`](despliegue.md) |
+| **Entorno objetivo** | Entorno local/académico controlado (Windows/Linux), PHP >= 8.4 (`^8.4`), MySQL 8/MariaDB, Node >= 22. | [`docs/despliegue.md`](despliegue.md) |
 | **Dependencias fijadas** | Laravel 13, Inertia 2, React 18, Chart.js 4, Vite 8. | `gestisoft-app/composer.lock` & `package-lock.json` |
-| **Variables de entorno** | Plantilla pública sin secretos (`APP_TIMEZONE=America/Santiago`). | [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) |
+| **Variables de entorno** | Plantilla pública sin secretos (`APP_NAME=GestiSoft`, `APP_TIMEZONE=America/Santiago`, `APP_LOCALE=es`, `APP_DEBUG=false`). | [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) |
 | **Persistencia y datos demo** | Esquema vía migraciones + datasets deterministas reproducibles. | `gestisoft-app/database/migrations/` & `seeders/` |
 | **Puertos y salud** | App web HTTP puerto `8000`, MySQL puerto `3306`, healthcheck `GET /up`. | [`docs/manual-operacion.md`](manual-operacion.md) |
 | **Secretos** | `APP_KEY` y `DB_PASSWORD` inyectados únicamente en `.env` local. | [`docs/despliegue.md`](despliegue.md) |
@@ -206,7 +212,7 @@ Detalle completo en [`docs/despliegue.md`](despliegue.md):
 3. `npm install --legacy-peer-deps && npm run build`.
 4. Copiar `.env.example` a `.env`, configurar `DB_*`, `APP_TIMEZONE=America/Santiago`, `APP_DEBUG=false` y ejecutar `php artisan key:generate`.
 5. Ejecutar `php artisan migrate --seed` (crea esquema + 4 comercios + historial `Completos Hugo` y `PokéStore`).
-6. Ejecutar `php artisan test` (`104 passed`, `610 assertions`).
+6. Ejecutar `php artisan test` (`107 passed`, `640 assertions`).
 7. Iniciar `php artisan serve` y comprobar `GET http://127.0.0.1:8000/up` (`HTTP 200`).
 8. Verificar login en `/login` con `hugo@gmail.com` (`AC-10`) y `helados@gestisoft.cl` (`AC-11`).
 
@@ -294,7 +300,7 @@ Plan formal en [`evidencias/lista-transferencia.md`](../evidencias/lista-transfe
 
 ## 24. Trazabilidad Final de Producto a Prueba
 
-Matriz completa validada automáticamente con `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` (**57 filas, referencias verificadas, 0 errores; `FILA-39` declarada `Pendiente` con protocolo de terreno listo**). Extracto representativo del cierre:
+Matriz completa validada automáticamente con `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` (**58 filas, referencias verificadas, 0 errores; `FILA-39` declarada `Pendiente` con protocolo de terreno listo**). Extracto representativo del cierre:
 
 | Necesidad / Evidencia | Requisito / PBI | Aceptación | Prueba / Estado | Release |
 | :--- | :--- | :--- | :--- | :---: |
@@ -313,7 +319,7 @@ Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bit
 | Integrante | Aporte Significativo / Revisión | Efecto | Evidencia | Aprendizaje |
 | :--- | :--- | :--- | :--- | :--- |
 | **Leonel Ayala** | Backend `DashboardController`, corrección `DEF-20`, seeder multi-mes, `despliegue.md`, `recuperacion.md`. | Analítica portable SQLite/MySQL y despliegue limpio reproducible con Kardex íntegro. | `DashboardController.php`, `DemoVentasHistoricasSeeder.php`, `SeederReproducibilityTest.php` | Diferencias de portabilidad SQL, invariantes en seeders y límites de rollback. |
-| **Alan Troncoso** | Auditoría `DEF-21`, `DashboardTest`, `RetiroCajaAndLockTest`, `BoletaTermicaTest`, `MysqlReferentialIntegrityTest`, benchmarks HTTP/Kernel y trazabilidad S16. | Endurecimiento del arqueo ciego, `104/104` tests verdes, CI `mysql-staging` y `0` brechas de trazabilidad. | `DashboardTest.php`, `RetiroCajaAndLockTest.php`, `BoletaTermicaTest.php`, `trazabilidad.csv` | Criterios objetivos Go/No-Go y validación de seguridad/concurrencia más allá de la UI. |
+| **Alan Troncoso** | Auditoría `DEF-21`, `DashboardTest`, `RetiroCajaAndLockTest`, `BoletaTermicaTest`, `MysqlReferentialIntegrityTest`, `AccessibilityContractTest`, benchmarks HTTP/Kernel/Lighthouse y trazabilidad S16. | Endurecimiento del arqueo ciego, `107/107` tests verdes (`640` aserciones), CI `mysql-staging`, Lighthouse `100/100` y `0` brechas de trazabilidad. | `DashboardTest.php`, `RetiroCajaAndLockTest.php`, `AccessibilityContractTest.php`, `trazabilidad.csv` | Criterios objetivos Go/No-Go y validación de seguridad/accesibilidad más allá de la UI. |
 | **Luis Barrios** | Diseño e implementación de `Dashboard.jsx` con `Chart.js`, visualizaciones comprensibles y `manual-usuario.md`. | Conversión de métricas complejas (ABC, media móvil, combos) en decisiones claras para PYMEs. | `Dashboard.jsx`, `manual-usuario.md` | Diseño centrado en el dueño de negocio y consistencia de accesibilidad/estado vacío. |
 | **Rodrigo Bertolini** | Definición funcional `PBI-05` (`HU-06`), reglas comerciales (ABC 15d, combos), `NOTAS-VERSION.md` y plan `TRF`. | Alineación entre valor comercial retail, exclusiones explícitas y transferencia verificable. | `PBI-05.md`, `NOTAS-VERSION.md`, `lista-transferencia.md` | Priorización realista de cierre y protección de alcance frente a funcionalidades accesorias. |
 
@@ -323,7 +329,7 @@ Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bit
 
 | Momento | Resultado Comprometido | Criterio | Responsable | Evidencia |
 | :--- | :--- | :--- | :--- | :--- |
-| **Inicio S17** | Procesar observaciones de rúbrica S15 y congelar candidata verificada. | CI verde (`104/104` + `mysql-staging`) y regresión `24/24`. | Leonel Ayala | PR / commit en `main` |
+| **Inicio S17** | Procesar observaciones de rúbrica S15 (si aplican) y congelar candidata verificada. | CI verde (`107/107` + `mysql-staging`) y regresión `24/24`. | Leonel Ayala | PR / commit en `main` |
 | **Inicio S17** | Despliegue en limpio siguiendo `docs/despliegue.md` sin ayuda verbal. | `/up` en `200` y datasets activos. | Alan Troncoso | `TRF-01` + `TRF-02` |
 | **Mitad S17** | Prueba independiente de usuario y operación por equipo revisor externo. | Completa `TRF-03`–`TRF-05` sin soporte oral. | Luis Barrios | `evidencias/lista-transferencia.md` |
 | **Mitad S17** | Corrección de cualquier brecha documental o defecto detectado en transferencia. | Incidencias cerradas y re-verificadas. | Equipo completo | Commits + re-test |
@@ -355,10 +361,10 @@ Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bit
 | **✓** | Alcance y backlog coinciden exactamente con la versión. | `PBI-01`–`PBI-05` / Sección 6 |
 | **Pendiente S15** | Observaciones de la Semana 15 con acciones trazables. | Sección 2 (a la espera de rúbrica oficial S15) |
 | **✓** | No existen defectos bloqueantes ni riesgos críticos sin respuesta. | `DEF-20` y `DEF-21` cerrados / `riesgos/registro-riesgos-v1.md` |
-| **✓** | Aceptación y regresión prioritarias aprobadas (`24/24` regresión, `104/104` total + MySQL staging). | `evidencias/reporte-calidad-latencia.md` |
+| **✓** | Aceptación y regresión prioritarias aprobadas (`24/24` regresión, `107/107` total + MySQL staging). | `evidencias/reporte-calidad-latencia.md` |
 | **✓** | Build (`npm run build`) y CI final verificables. | `.github/workflows/tests.yml` |
 | **✓** | Seguridad y privacidad revisadas según riesgo (`DEF-21`, `HasNegocio`, `.env`). | `evidencias/reporte-calidad-latencia.md` |
-| **✓** | Atributos de calidad con pruebas y resultados reproducibles (`HTTP n=30` y `Kernel n=50`). | `producto/semana-16/mediciones/latencias-20261208-2347-resumen.txt` |
+| **✓** | Atributos de calidad y accesibilidad con pruebas y resultados reproducibles (`HTTP n=30`, `Kernel n=50`, `Lighthouse 100/100`). | [`reporte-calidad-latencia.md`](../evidencias/reporte-calidad-latencia.md) + `accesibilidad-20261212-resumen.txt` |
 | **✓ (`RC1`)** | Instalación / despliegue reproducido en limpio (`SQLite` y `MySQL`). | `docs/despliegue.md` + `SeederReproducibilityTest` |
 | **✓** | Operación, salud y recuperación documentadas. | `docs/manual-operacion.md` + `docs/recuperacion.md` |
 | **✓** | Manual de usuario actualizado con pantallas y etiquetas de `v1.0.0-rc1`. | `docs/manual-usuario.md` |
@@ -390,8 +396,8 @@ Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bit
 | **Versión y destinatario** | `v1.0.0-rc1` (candidata a `v1.0.0`) · Docentes INF524 y revisor cruzado de aula |
 | **Estado actual de Gates** | `GATE-01` a `GATE-05` cumplidos; `GATE-06` pendiente de ensayo externo en Semana 17 |
 | **Despliegue / entorno** | Reproducible en entorno académico controlado (`docs/despliegue.md`, `SeederReproducibilityTest`) |
-| **Correcciones de cierre** | `PBI-05`, boleta térmica POS (`F6`), retiros parciales con autorización Admin (`F7` / `/cajas`), `lock_version` (`HTTP 409`), `mysql-staging`, `DEF-20` y `DEF-21` cerrados en suite de 104 pruebas |
+| **Correcciones de cierre** | `PBI-05`, boleta térmica POS (`F6`), retiros parciales con autorización Admin (`F7` / `/cajas`), `lock_version` (`HTTP 409`), `mysql-staging`, `DEF-20`, `DEF-21` y `DEF-22` (ChartJS + Lighthouse `100/100` + PHP `^8.4`) cerrados en suite de 107 pruebas (`640` aserciones) |
 | **Limitaciones aceptadas** | Sin SII, pasarelas reales, exportación PDF/Excel en Dashboard ni SLA productivo público |
-| **Evidencia de prueba independiente** | Pendiente ejecución real en Semana 17 (`evidencias/lista-transferencia.md`, `TRF-01`–`TRF-05`) |
-| **Decisión vigente** | **RC1 aprobada internamente; liberación final `GO` (`v1.0.0`) sujeta a completar `GATE-06` en S17** |
-| **Responsables y fecha** | Grupo 6 GestiSoft (Leonel Ayala, Alan Troncoso, Luis Barrios, Rodrigo Bertolini) · 2026-12-08 |
+| **Evidencia de prueba independiente** | Ensayo interno verificado el `2026-12-12`; ejecución cruzada por tercero pendiente (`evidencias/lista-transferencia.md`, `TRF-01`–`TRF-05`) |
+| **Decisión vigente** | **RC1 aprobada internamente; liberación final `GO` (`v1.0.0`) sujeta a completar `GATE-06` en ensayo externo** |
+| **Responsables y fecha** | Grupo 6 GestiSoft (Leonel Ayala, Alan Troncoso, Luis Barrios, Rodrigo Bertolini) · 2026-12-12 |

@@ -1,8 +1,8 @@
 # Reporte Consolidado de Calidad, Seguridad y Latencia (`evidencias/reporte-calidad-latencia.md`)
 
 **Versión Evaluada:** `v1.0.0-rc1`  
-**Fecha de Medición:** 2026-12-08  
-**Entorno de Ejecución:** Windows 11 · PHP `8.5.12` (12 hilos) · Node `24.20.0` / Vite `8.2.2` · MySQL local (latencias HTTP, Kernel y prueba `MysqlReferentialIntegrityTest`), SQLite `:memory:` (suite rápida) y CI GitHub Actions (`sqlite` + `mysql:8.0` en `mysql-staging`).
+**Fecha de Medición:** 2026-12-08 (latencias HTTP/Kernel) · 2026-12-12 (auditoría Lighthouse WCAG 2.1 AA y suite final `107/107`)  
+**Entorno de Ejecución:** Windows 11 · PHP `8.5.12` (12 hilos) · Node `24.20.0` / Vite `8.2.2` · Microsoft Edge headless (Lighthouse `13.8.0`) · MySQL local y CI GitHub Actions (`sqlite` + `mysql:8.0` en `mysql-staging`).
 
 ---
 
@@ -11,10 +11,10 @@
 | Tipo de Prueba | Comando Ejecutado | Resultado Observado | Alcance |
 | :--- | :--- | :---: | :--- |
 | **Regresión Incremento 1 y 2** | `php artisan test --group=regresion` | **24 passed (92 assertions)** | Aislamiento Multi-Tenant, RBAC (`HTTP 403`), Kardex inmutable (`SoftDeletes`), recálculo de precios POS en servidor (`ADR-03`). |
-| **Suite Completa (Integración + Seguridad + PBI-05 + Retiros + Boleta)** | `php artisan test` | **104 passed (610 assertions)** | Incluye los 24 de regresión + `TurnoCajaTest`, `CajaTurnoSecurityTest` (`DEF-21`), `RetiroCajaAndLockTest` (10 tests: *Manager Override* Admin, turno abierto y `lock_version`), `BoletaTermicaTest` (5 tests boleta `58/80 mm` y resguardo `ADR-04`), `MysqlReferentialIntegrityTest` (`DEF-18`), `H03TiemposCajaTest`, `DashboardTest` (9 tests PBI-05 + `/up`) y `SeederReproducibilityTest` (`DEF-20`). |
+| **Suite Completa (Integración + Seguridad + PBI-05 + Retiros + Boleta + Accesibilidad)** | `php artisan test` | **107 passed (640 assertions)** | Incluye los 24 de regresión + `TurnoCajaTest`, `CajaTurnoSecurityTest` (`DEF-21`), `RetiroCajaAndLockTest` (10 tests: *Manager Override* Admin, turno abierto y `lock_version`), `BoletaTermicaTest` (5 tests boleta `58/80 mm` y resguardo `ADR-04`), `MysqlReferentialIntegrityTest` (`DEF-18`), `H03TiemposCajaTest`, `DashboardTest` (9 tests PBI-05 + `/up`), `SeederReproducibilityTest` (`DEF-20`) y `AccessibilityContractTest` (3 tests WCAG/contratos). |
 | **Integridad Referencial en MySQL 8 Real (`DEF-18`)** | `php vendor/phpunit/phpunit/phpunit tests/Feature/MysqlReferentialIntegrityTest.php` *(con `DB_CONNECTION=mysql`)* | **2 passed (8 assertions)** | Comprueba en motor InnoDB real la preservación de `SoftDeletes` y el bloqueo físico (`QueryException` / FK `restrictOnDelete`) al intentar borrar `products` con Kardex; automatizado además en CI (`mysql-staging`). |
-| **Compilación Frontend (Producción)** | `npm run build` | **Exitoso (0 errores)** | Empaquetado Vite 8 (`1005` módulos, incluyendo `POS`, `BoletaTermicaModal`, `Caja` y `Dashboard` + `Chart.js`) en `4.94 s`. |
-| **Trazabilidad Bidireccional** | `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` | **ÉXITO (0 errores)** | **57 filas analizadas**, referencias a métodos en `tests/` verificadas físicamente (`FILA-39` declarada honestamente `Pendiente` / protocolo en terreno). |
+| **Compilación Frontend (Producción)** | `npm run build` | **Exitoso (0 errores)** | Empaquetado Vite 8 (`1005` módulos, incluyendo `POS`, `BoletaTermicaModal`, `Caja` y `Dashboard` + controladores `Chart.js` registrados) sin errores en `public/build/`. |
+| **Trazabilidad Bidireccional** | `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` | **ÉXITO (0 errores)** | **58 filas analizadas**, referencias a métodos en `tests/` verificadas físicamente (`FILA-39` declarada honestamente `Pendiente` / protocolo en terreno). |
 
 ---
 
@@ -48,11 +48,21 @@ Método: *Laravel Kernel Request Dispatcher (In-Process Benchmark)* contra **MyS
 
 *Limitación declarada:* La medición HTTP loopback complementa la medición interna de Kernel con el costo real del servidor HTTP, sesiones y CSRF, aunque sigue ejecutándose en localhost sin latencia de red WAN ni renderizado del navegador cliente.
 
-### 2.3 Comprobación Verificable de Accesibilidad y Ergonomía (`RNF-ACC-01`)
-Inspección estática y funcional sobre `gestisoft-app/resources/js/`:
-* **Operación 100% por teclado en mostrador:** El POS soporta el ciclo completo sin ratón mediante `14` indicadores `<kbd>` explícitos (`F2` abrir caja, `F4` buscar SKU, `Enter` agregar/confirmar, `F6` reimprimir última boleta, `F7` retiro con autorización Admin, `F8` cobrar, `F9` arqueo ciego, `P`/`Enter` imprimir boleta térmica y `Esc` cancelar/cerrar), conservando `autofocus` al cerrar modales.
-* **Semántica ARIA y lectores de pantalla:** `39` etiquetas `<label htmlFor>` vinculadas, `7` atributos `aria-label`, `5` alertas con `role="alert"` (`2` regiones `aria-live`), diálogo modal accesible (`role="dialog"`, `aria-modal="true"`) y `79` formatos `tabular-nums` para lectura numérica alineada de montos.
-* **Contraste y estado no dependiente solo del color:** Estados críticos (descuadre faltante/sobrante, alertas de stock en Dashboard, errores de autorización) acompañan el código cromático con iconografía y texto descriptivo explícito.
+### 2.3 Auditoría de Accesibilidad WCAG 2.1 AA con Lighthouse (`RNF-ACC-01`)
+
+* **Método y entorno:** Ejecución automatizada reproducible con [`scripts/auditar-accesibilidad.mjs`](../scripts/auditar-accesibilidad.mjs) (`Lighthouse 13.8.0` sobre Microsoft Edge headless en `http://127.0.0.1:8000` + MySQL local autenticado como `pokemon@gestisoft.cl`, `2026-12-12`).
+* **Evidencia cruda:** [`producto/semana-16/mediciones/accesibilidad-20261212-resumen.txt`](../producto/semana-16/mediciones/accesibilidad-20261212-resumen.txt) y pruebas de contrato [`AccessibilityContractTest.php`](../gestisoft-app/tests/Feature/AccessibilityContractTest.php).
+* **Umbral objetivo:** Puntaje Lighthouse Accessibility $\ge 90/100$, contraste WCAG AA ($\ge 4.5:1$), `<html lang="es">`, landmarks (`<main>`, `skip-link`), `<label htmlFor>` asociado y `aria-label` descriptivos en gráficos `Chart.js`.
+
+| Ruta Evaluada | Puntaje Lighthouse | Contraste WCAG AA | Etiquetas (`label` / `select-name`) | Botones / Enlaces / Lang / ARIA / Headings | Estado |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`/login`** *(Público)* | **100 / 100** | `PASS` | `PASS` | `PASS` *(landmarks, `<h1 class="sr-only">`)* | **CUMPLE** |
+| **`/pos`** *(Mostrador)* | **100 / 100** | `PASS` | `PASS` | `PASS` *(100% teclado `F2`–`F9`, `role="alert"`, `aria-live`)* | **CUMPLE** |
+| **`/cajas`** *(Auditoría)* | **100 / 100** | `PASS` | `PASS` | `PASS` *(filtros `<label htmlFor>` y `role="dialog"`)* | **CUMPLE** |
+| **`/dashboard`** *(PBI-05)* | **100 / 100** | `PASS` | `N/A` *(sin inputs)* | `PASS` *(5 gráficos con `role="img"` + `aria-label`, `ChartJS` controllers `DEF-22` corregido)* | **CUMPLE** |
+
+**Cobertura ergonómica complementaria verificada en `gestisoft-app/resources/js/`:**
+* Operación completa del POS por teclado mediante `14` indicadores `<kbd>` (`F2`, `F4`, `Enter`, `F6`, `F7`, `F8`, `F9`, `P`, `Esc`), `39` etiquetas `<label htmlFor>` en código, `2` regiones `aria-live`, `5` alertas `role="alert"`, `79` formatos `tabular-nums` y estados acompañados de icono y texto descriptivo (sin depender solo del color).
 
 ---
 
@@ -66,4 +76,4 @@ Inspección estática y funcional sobre `gestisoft-app/resources/js/`:
 | **Arqueo Ciego API/Props (`DEF-21` / `ADR-04`)** | `RSK-08` | `CajaTurnoSecurityTest::test_cajero_no_puede_ver_resumen_de_su_propio_turno_abierto_por_arqueo_ciego` | **Verde** |
 | **Privacidad Props Inertia (`SPIKE-02`)** | `RSK-14` | `RoleSecurityTest::test_inertia_no_comparte_campos_sensibles` | **Verde** |
 | **Invariante Kardex en Seed Limpio (`DEF-20`)** | `RSK-12`, `RSK-18` | `SeederReproducibilityTest` y auditoría directa en MySQL (`0` desfases en 50 SKUs) | **Verde** |
-| **Secretos y `.env`** | Exposición de claves | `.env` en `.gitignore`; `APP_DEBUG=false` documentado en `docs/despliegue.md`; datasets 100% ficticios | **Verificado** |
+| **Secretos y `.env`** | Exposición de claves / trazas | `.env` en `.gitignore`; `.env.example` predefinido con `APP_DEBUG=false`, `APP_LOCALE=es`, `LOG_LEVEL=info`; verificado en `AccessibilityContractTest`; datasets 100% ficticios | **Verificado** |

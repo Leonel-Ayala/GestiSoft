@@ -1,0 +1,12 @@
+=== AUDITORÍA AUTOMATIZADA DE ACCESIBILIDAD WCAG 2.1 AA (LIGHTHOUSE) ===
+Fecha de ejecución (UTC): 2026-12-12T22:46:11.820Z
+Base URL: http://127.0.0.1:8000
+Navegador: msedge.exe (headless)
+Lighthouse versión: 13.8.0
+Umbral objetivo: >= 90 / 100 en todas las rutas críticas
+
+--- RESULTADOS POR RUTA ---
+/login       | Puntaje: 100/100 | Contraste: PASS | Labels: PASS | Botones: PASS | Enlaces: PASS | Lang: PASS | ARIA: PASS | Headings: PASS
+/pos         | Puntaje: 100/100 | Contraste: PASS | Labels: PASS | Botones: PASS | Enlaces: PASS | Lang: PASS | ARIA: PASS | Headings: PASS
+/cajas       | Puntaje: 100/100 | Contraste: PASS | Labels: PASS | Botones: PASS | Enlaces: PASS | Lang: PASS | ARIA: PASS | Headings: PASS
+/dashboard   | Puntaje: 100/100 | Contraste: PASS | Labels: N/A (sin elementos) | Botones: PASS | Enlaces: PASS | Lang: PASS | ARIA: PASS | Headings: PASS

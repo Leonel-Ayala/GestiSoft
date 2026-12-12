@@ -17,7 +17,7 @@ GestiSoft es una plataforma SaaS (*Software as a Service*) multi-inquilino (*mul
   * [`evidencias/reporte-calidad-latencia.md`](evidencias/reporte-calidad-latencia.md) — Pruebas automatizadas y mediciones de latencia
   * [`evidencias/lista-transferencia.md`](evidencias/lista-transferencia.md) — Lista de verificación de transferencia externa (`TRF-01`–`TRF-05`)
   * [`USO-IA.md`](USO-IA.md) — Declaración de uso y verificación humana de IA
-* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests), suite completa (`104` tests / `610` aserciones) y job `mysql-staging` sobre `mysql:8.0`.
+* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests), suite completa (`107` tests / `640` aserciones) y job `mysql-staging` sobre `mysql:8.0`.
 
 ---
 
@@ -97,7 +97,7 @@ GestiSoft/
    ```bash
    # En gestisoft-app/
    php artisan test --group=regresion   # 24 passed (92 assertions)
-   php artisan test                     # 104 passed (610 assertions)
+   php artisan test                     # 107 passed (640 assertions)
 
    # Desde la raíz GestiSoft/
    php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv
@@ -120,6 +120,7 @@ GestiSoft/
 | **Administrador** | `hugo@gmail.com` | `admin1234` | Completos Hugo | Dashboard `PBI-05` con historial multi-mes (`AC-10`), alertas de stock y auditoría |
 | **Cajero** | `lb@gestisoft.cl` | `cajero1234` | Completos Hugo | POS por teclado y arqueo ciego en Completos Hugo |
 | **Administrador** | `pokemon@gestisoft.cl` | `admin1234` | PokéStore TCG & Coleccionables | Segundo comercio con historial analítico independiente |
+| **Cajero** | `brock.cajero@gestisoft.cl` | `cajero1234` | PokéStore TCG & Coleccionables | Cajero de prueba aislado en PokéStore |
 | **Administrador** | `helados@gestisoft.cl` | `admin1234` | Heladería Dulce Crema | Demostración de Estado Vacío (`AC-11`: `"No hay datos suficientes"`) |
 | **Administrador** | `ropa@gestisoft.cl` | `admin1234` | Boutique Urbana | Comercio limpio listo para pruebas desde cero |
 | **Cajero** | `cajero@gestisoft.cl` | `cajero1234` | Boutique Urbana | Cajero de prueba en Boutique Urbana |

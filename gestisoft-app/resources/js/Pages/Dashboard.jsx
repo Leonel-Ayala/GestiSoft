@@ -3,11 +3,14 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import {
     ArcElement,
+    BarController,
     BarElement,
     CategoryScale,
     Chart as ChartJS,
+    DoughnutController,
     Filler,
     Legend,
+    LineController,
     LineElement,
     LinearScale,
     PointElement,
@@ -18,9 +21,12 @@ import { Bar, Chart, Doughnut } from 'react-chartjs-2';
 ChartJS.register(
     CategoryScale,
     LinearScale,
+    BarController,
     BarElement,
+    LineController,
     LineElement,
     PointElement,
+    DoughnutController,
     ArcElement,
     Filler,
     Tooltip,
@@ -34,7 +40,7 @@ function VariationBadge({ pct, label = 'vs. periodo anterior', title }) {
         return (
             <span
                 title={title}
-                className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-500"
+                className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700"
             >
                 Sin referencia previa
             </span>
@@ -47,12 +53,12 @@ function VariationBadge({ pct, label = 'vs. periodo anterior', title }) {
             title={title}
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                 isPositive
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'bg-rose-50 text-rose-800 border border-rose-200'
             }`}
         >
             <span>{isPositive ? '+' : ''}{pct}%</span>
-            <span className="font-normal opacity-80">{label}</span>
+            <span className="font-normal">{label}</span>
         </span>
     );
 }
@@ -639,7 +645,13 @@ export default function Dashboard({
                                     </div>
 
                                     <div className="h-72 w-full">
-                                        <Chart type="bar" data={dailyChartData} options={dailyChartOptions} />
+                                        <Chart
+                                            type="bar"
+                                            data={dailyChartData}
+                                            options={dailyChartOptions}
+                                            role="img"
+                                            aria-label="Gráfico de evolución diaria de ventas y media móvil de 7 días"
+                                        />
                                     </div>
 
                                     <OwnerTip text="Las barras muestran cuánto vendiste cada día. Cada punto de la línea naranja promedia ese día junto a los 6 días anteriores (media móvil de 7 días), suavizando picos o caídas aisladas para mostrar si tu tendencia real sube o baja." />
@@ -655,7 +667,12 @@ export default function Dashboard({
                                         </p>
 
                                         <div className="h-44 mt-4">
-                                            <Doughnut data={paymentChartData} options={paymentChartOptions} />
+                                            <Doughnut
+                                                data={paymentChartData}
+                                                options={paymentChartOptions}
+                                                role="img"
+                                                aria-label="Gráfico de distribución de ingresos por medio de pago"
+                                            />
                                         </div>
 
                                         <div className="mt-4 space-y-2">
@@ -674,7 +691,7 @@ export default function Dashboard({
                                                             }`}
                                                         />
                                                         <span className="font-semibold text-gray-700">{pago.metodo}</span>
-                                                        <span className="text-gray-400">({pago.cantidad})</span>
+                                                        <span className="text-gray-600">({pago.cantidad})</span>
                                                     </div>
                                                     <div className="text-right tabular-nums">
                                                         <span className="font-bold text-gray-900">{formatCLP(pago.total)}</span>
@@ -728,7 +745,12 @@ export default function Dashboard({
                                     </div>
 
                                     <div className="h-64 w-full">
-                                        <Bar data={top5ChartData} options={top5ChartOptions} />
+                                        <Bar
+                                            data={top5ChartData}
+                                            options={top5ChartOptions}
+                                            role="img"
+                                            aria-label="Gráfico del Top 5 de productos más vendidos"
+                                        />
                                     </div>
 
                                     <OwnerTip text="Un producto barato puede ser #1 en unidades, pero otro más caro puede dejarte más dinero. Usa el selector para ver ambos ángulos antes de hacer pedidos." />
@@ -822,7 +844,7 @@ export default function Dashboard({
                                             <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                                                 Clase A · Productos Vitales
                                             </span>
-                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-700 text-white">
                                                 {abcResumen.clase_a?.porcentaje ?? 0}% ingresos
                                             </span>
                                         </div>
@@ -839,7 +861,7 @@ export default function Dashboard({
                                             <span className="text-xs font-bold uppercase tracking-wider text-blue-800">
                                                 Clase B · Complementarios
                                             </span>
-                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white">
+                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-700 text-white">
                                                 {abcResumen.clase_b?.porcentaje ?? 0}% ingresos
                                             </span>
                                         </div>
@@ -856,7 +878,7 @@ export default function Dashboard({
                                             <span className="text-xs font-bold uppercase tracking-wider text-amber-900">
                                                 Clase C · Capital Estancado
                                             </span>
-                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-600 text-white">
+                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-700 text-white">
                                                 {abcResumen.clase_c?.porcentaje ?? 0}% ingresos
                                             </span>
                                         </div>
@@ -890,7 +912,7 @@ export default function Dashboard({
                                                     <tr key={prod.id} className="hover:bg-slate-50/70 transition-colors">
                                                         <td className="px-4 py-3">
                                                             <div className="font-semibold text-gray-900">{prod.nombre}</div>
-                                                            <div className="text-[11px] font-mono text-gray-400">
+                                                            <div className="text-[11px] font-mono text-gray-600">
                                                                 {prod.sku} · {formatCLP(prod.precio)}
                                                             </div>
                                                         </td>
@@ -917,7 +939,7 @@ export default function Dashboard({
                                                                     prod.stock === 0
                                                                         ? 'bg-red-50 text-red-700 border border-red-200'
                                                                         : prod.stock <= 5
-                                                                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                                                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
                                                                         : 'bg-gray-100 text-gray-800'
                                                                 }`}
                                                             >
@@ -952,7 +974,7 @@ export default function Dashboard({
                                                             {prod.sugerencia_compra_15d > 0 ? (
                                                                 <span className="text-indigo-700">+{prod.sugerencia_compra_15d} un.</span>
                                                             ) : (
-                                                                <span className="text-gray-400 font-normal">Cubierto</span>
+                                                                <span className="text-gray-600 font-normal">Cubierto</span>
                                                             )}
                                                         </td>
                                                         <td className="px-4 py-3 text-right">
@@ -996,7 +1018,12 @@ export default function Dashboard({
                                         )}
                                     </div>
                                     <div className="h-56 w-full">
-                                        <Bar data={porHoraData} options={miniBarOptions} />
+                                        <Bar
+                                            data={porHoraData}
+                                            options={miniBarOptions}
+                                            role="img"
+                                            aria-label="Gráfico de ventas por hora del día"
+                                        />
                                     </div>
                                     <OwnerTip text="Identifica las horas con mayor fila en caja para reforzar turnos o preparar mercadería con anticipación." />
                                 </div>
@@ -1018,7 +1045,12 @@ export default function Dashboard({
                                         )}
                                     </div>
                                     <div className="h-56 w-full">
-                                        <Bar data={porDiaSemanaData} options={miniBarOptions} />
+                                        <Bar
+                                            data={porDiaSemanaData}
+                                            options={miniBarOptions}
+                                            role="img"
+                                            aria-label="Gráfico de ventas por día de la semana"
+                                        />
                                     </div>
                                     <OwnerTip text="Programa tus reposiciones un día antes de tus días más fuertes y lanza promociones en tus días más lentos." />
                                 </div>
