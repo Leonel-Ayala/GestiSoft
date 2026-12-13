@@ -1,7 +1,7 @@
 # Reporte Consolidado de Calidad, Seguridad y Latencia (`evidencias/reporte-calidad-latencia.md`)
 
 **Versión Evaluada:** `v1.0.0-rc1`  
-**Fecha de Medición:** 2026-12-08 (latencias HTTP/Kernel) · 2026-12-12 (auditoría Lighthouse WCAG 2.1 AA y suite final `107/107`)  
+**Fecha de Medición:** 2026-12-08 (latencias HTTP/Kernel) · 2026-12-12 (auditoría Lighthouse WCAG 2.1 AA y ensayo segundo PC) · 2026-12-13 (re-verificación HTTP post-PR #25 con `APP_DEBUG=false` + `php artisan optimize`)  
 **Entorno de Ejecución:** Windows 11 · PHP `8.5.12` (12 hilos) · Node `24.20.0` / Vite `8.2.2` · Microsoft Edge headless (Lighthouse `13.8.0`) · MySQL local y CI GitHub Actions (`sqlite` + `mysql:8.0` en `mysql-staging`).
 
 ---
@@ -32,6 +32,20 @@ Método: Peticiones HTTP reales vía `cURL` (sesión + cookie + `X-XSRF-TOKEN`) 
 | **Estado de Caja (`/caja/estado`)** | 30 | 31.54 ms | 44.61 ms | 52.34 ms | **53.07 ms** | 84.28 ms | $\le 300.00\text{ ms}$ | **CUMPLE** |
 | **Checkout POS (`/pos/checkout`)** | 30 | 58.21 ms | 73.12 ms | 83.83 ms | **84.80 ms** | 139.89 ms | $\le 500.00\text{ ms}$ | **CUMPLE** |
 | **Dashboard Analítico (`/dashboard`)** | 30 | 69.37 ms | 95.46 ms | 113.76 ms | **155.96 ms** | 193.54 ms | $\le 300.00\text{ ms}$ | **CUMPLE** |
+
+### 2.1.1 Re-verificación HTTP Post-PR #25 (`APP_DEBUG=false` + `php artisan optimize`, `2026-12-13`, $n = 30$)
+
+Fuente cruda reproducible: [`producto/semana-16/mediciones/latencias-20261213-1133.csv`](../producto/semana-16/mediciones/latencias-20261213-1133.csv)  
+Resumen generado por script: [`producto/semana-16/mediciones/latencias-20261213-1133-resumen.txt`](../producto/semana-16/mediciones/latencias-20261213-1133-resumen.txt)  
+Motivo: Tras detectar en el ensayo de segundo PC de Luis Barrios (`Windows 11 Pro`, `PHP 8.4.28`, `MariaDB 10.4.32`, `APP_DEBUG=true`, antivirus Avast con inspección HTTPS activa) una latencia inicial en frío de `10.662 ms` que elevó `busqueda` a $p95 = 252.76\text{ ms}$ (mientras `estado_caja` marcó $248.95\text{ ms}$ y `dashboard` $296.62\text{ ms}$, ambos `CUMPLE`), se repitió la medición HTTP oficial bajo configuración de entrega (`APP_DEBUG=false`, `php artisan optimize`, sin proxy HTTPS local, `MySQL 8.4.3`), verificando cumplimiento amplio de los umbrales:
+
+| Operación Evaluada (HTTP con `optimize`) | Muestras ($n$) | Mínimo | Promedio | Percentil 90 ($p90$) | Percentil 95 ($p95$) | Máximo | Umbral $p95$ | Cumplimiento |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Búsqueda POS (`/pos/search`)** | 30 | 16.44 ms | 30.95 ms | 34.68 ms | **86.71 ms** | 89.29 ms | $\le 150.00\text{ ms}$ | **CUMPLE** |
+| **Estado de Caja (`/caja/estado`)** | 30 | 15.75 ms | 22.73 ms | 33.50 ms | **35.49 ms** | 38.12 ms | $\le 300.00\text{ ms}$ | **CUMPLE** |
+| **Dashboard Analítico (`/dashboard`)** | 30 | 49.61 ms | 62.04 ms | 75.08 ms | **86.70 ms** | 108.92 ms | $\le 300.00\text{ ms}$ | **CUMPLE** |
+
+*(Nota: La medición anterior del 2026-12-08 conserva la muestra de `Checkout POS` con turno abierto `p95 = 84.80 ms`. Con `APP_DEBUG=false` y cachés optimizadas, las tres rutas consultadas mantienen holgura sobre los umbrales fijados.)*
 
 ### 2.2 Medición Interna Laravel Kernel (`$n = 50$`, Referencia Histórica)
 

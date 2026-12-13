@@ -398,10 +398,10 @@ $txtPath = $outputDir . DIRECTORY_SEPARATOR . "latencias-{$timestamp}-resumen.tx
 
 // Escribir CSV crudo
 $fp = fopen($csvPath, 'w');
-fputcsv($fp, ['operacion', 'muestra', 'ms']);
+fputcsv($fp, ['operacion', 'muestra', 'ms'], ',', '"', '\\');
 foreach ($latencias as $op => $muestras) {
     foreach ($muestras as $idx => $ms) {
-        fputcsv($fp, [$op, $idx + 1, round($ms, 3)]);
+        fputcsv($fp, [$op, $idx + 1, round($ms, 3)], ',', '"', '\\');
     }
 }
 fclose($fp);

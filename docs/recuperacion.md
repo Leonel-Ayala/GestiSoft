@@ -45,6 +45,12 @@ php artisan migrate:fresh --seed
 
 Esto recrea todas las tablas, los 4 comercios base (`Completos Hugo`, `Boutique Urbana`, `PokéStore TCG & Coleccionables`, `Heladería Dulce Crema`), sus usuarios y el historial determinista de ventas respetando el invariante `Product.stock == SUM(MovimientoStock.diferencia)`.
 
+### 3.1 Recuperación ante Error `1813` (`Tablespace exists` / `.ibd` huérfano)
+Si el servicio `mysqld` se detiene abruptamente a mitad de `php artisan migrate`, InnoDB puede dejar un archivo `.ibd` huérfano en disco que provoca `Error 1813: Tablespace exists` al reintentar crear las tablas. Para recuperar el entorno limpio:
+1. Detener por completo el servicio MySQL / MariaDB (`mysqld`).
+2. Respaldar o eliminar la carpeta residual de la base afectada (por ejemplo `mysql/data/gestisoft/`) dentro del directorio de datos del motor.
+3. Iniciar nuevamente `mysqld`, crear la base vacía (`CREATE DATABASE gestisoft CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`) y ejecutar `php artisan migrate --seed`.
+
 ---
 
 ## 4. Límites Declarados de Rollback (Código vs. Datos)
@@ -54,7 +60,12 @@ Esto recrea todas las tablas, los 4 comercios base (`Completos Hugo`, `Boutique 
 ---
 
 ## 5. Evidencia de Ensayo Real de Respaldo y Recuperación (Verificado)
-Ensayo no destructivo ejecutado en entorno local (`MySQL 8.4.3`, PHP `8.5.12`) previo al cierre de Semana 16:
+### Ensayo 1 — Entorno Principal (`MySQL 8.4.3`, PHP `8.5.12`, previo al cierre Semana 16)
 1. **Generación de snapshot UTF-8:** `mysqldump --single-transaction --routines --triggers --result-file=drill_backup.sql gestisoft` generó un respaldo consistente de `246.607` bytes (`0` errores).
 2. **Restauración y validación en base temporal (`gestisoft_recovery_drill`):** Se restauraron `16` tablas (`5` negocios, `11` usuarios, `50` productos, `757` movimientos de Kardex, `203` turnos de caja, `6` retiros, `453` ventas y `732` detalles de venta), comprobando **`0` desfases** en el invariante `Product.stock == SUM(MovimientoStock.diferencia)`.
 3. **Limpieza:** La base temporal y el archivo `.sql` fueron eliminados tras confirmar la integridad contable.
+
+### Ensayo 2 — Segundo Equipo Independiente del Entorno de Desarrollo (Luis Barrios, `2026-12-12`)
+* **Entorno:** Windows 11 Pro · PHP `8.4.28` NTS (portable) · `MariaDB 10.4.32` (XAMPP).
+1. **Escenario de caída y recuperación de BD:** Al detener `mysqld`, `php artisan migrate:status` arrojó `SQLSTATE[HY000] [2002]` (`exit 1`); tras reiniciar el servicio, `php artisan migrate:status` recuperó las `19` migraciones en `Ran` (`exit 0`).
+2. **Respaldo y restauración limpia:** `mysqldump --single-transaction --result-file` generó `227.020` bytes restaurados en `gestisoft_recovery_drill` (`16` tablas, `412/412` ventas y **`0` desfases** en el invariante de Kardex).
