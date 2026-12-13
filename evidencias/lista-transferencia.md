@@ -17,6 +17,21 @@ Antes de entregar el paquete al revisor independiente, el equipo verificó en li
 * `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv`: **ÉXITO (`58` filas, `0` errores)**.
 * `node scripts/auditar-accesibilidad.mjs --email=pokemon@gestisoft.cl`: **100/100** en `/login`, `/pos`, `/cajas` y `/dashboard` (`accesibilidad-20261212-resumen.txt`).
 
+### 0.1 Ensayo de Reproducibilidad en Segundo Equipo (Luis Barrios — `2026-12-12`)
+
+Para verificar despliegue limpio en un computador distinto al entorno principal de desarrollo, un integrante del equipo ejecutó `git clone` desde cero sobre una carpeta vacía en Windows 11 Pro:
+* **Entorno del ensayo:** Windows 11 Pro · PHP `8.4.28` NTS (portable) · Composer `2.8.2` · Node `24.22.0` / npm `11.19.1` · MariaDB `10.4.32` (XAMPP) · Antivirus Avast con inspección HTTPS activa.
+* **Importante:** Este ensayo valida reproducibilidad multi-entorno por un miembro del equipo autor, pero **no reemplaza la transferencia independiente por terceros (`TRF-01`–`TRF-05`)**, cuyas secciones 1 y 2 permanecen pendientes de un revisor externo.
+
+| Verificación Ejecutada | Comando / Acción | Resultado Observado |
+| :--- | :--- | :--- |
+| **Instalación y compilación** | `composer install`, `npm install --legacy-peer-deps`, `npm run build` | **Exitoso** (tras configurar PHP 8.4 portable y certificado raíz CA ante Avast). |
+| **Migraciones y seeders** | `php artisan migrate --seed` | **19 migraciones `Ran`** · `4` comercios · `7` usuarios · `412` ventas. |
+| **Regresión y suite completa** | `php artisan test --group=regresion` y `php artisan test` | **`24 passed (92 assertions)`** · **`107 passed (640 assertions)`**. |
+| **Trazabilidad y salud** | `validar-trazabilidad.php`, `GET /up`, `laravel.log` | **ÉXITO (`58` filas, `69` refs)** · `HTTP 200` · log operativo. |
+| **Falla simulada de MySQL** | Detener `mysqld` → `php artisan migrate:status` → reiniciar | `SQLSTATE[HY000] [2002]` (`exit 1`); tras reiniciar: `19 Ran` (`exit 0`). |
+| **Respaldo y restauración** | `mysqldump --single-transaction --result-file` → `gestisoft_recovery_drill` | **`227.020 bytes`** · `16` tablas · `412/412` ventas · **`0` desfases Kardex**. |
+
 ---
 
 ## 1. Datos de la Sesión de Transferencia Externa (Completar al Ejecutar por Tercero)
@@ -40,8 +55,12 @@ Antes de entregar el paquete al revisor independiente, el equipo verificó en li
 ---
 
 ## 3. Registro de Brechas Detectadas y Correcciones Post-Ensayo
-*(Completar tras la ejecución real en Semana 17 antes de emitir el tag final `v1.0.0`.)*
+*(Brechas reales detectadas durante el ensayo en segundo equipo de Luis Barrios el `2026-12-12`; las filas de transferencia externa en Semana 17 se completarán tras la ejecución de `TRF-01`–`TRF-05` antes del tag `v1.0.0`.)*
 
-| # | Brecha en Manual / Despliegue | Acción Correctiva Aplicada | Commit / PR de Cierre |
+| # | Brecha en Manual / Despliegue / Script | Acción Correctiva Aplicada | Rama / Estado |
 | :---: | :--- | :--- | :--- |
-| 1 | `[Sin incidencias registradas aún — pendiente S17]` | — | — |
+| **1** | En Windows, XAMPP incluye PHP 8.2 y muchos equipos traen 8.3; faltaba indicar cómo instalar PHP `^8.4` y sus extensiones mínimas. | Agregada subsección Windows en [`docs/despliegue.md`](../docs/despliegue.md) indicando PHP 8.4 NTS portable y las 8 extensiones mínimas en `php.ini`. | `fix/brechas-ensayo-pc2-luis` (**Resuelta**) |
+| **2** | Antivirus con inspección HTTPS (Avast) generó `curl error 60` en Composer y el *fallback* a `git clone` falló en Windows por ruta reservada `nul.env`. | Documentada configuración de `curl.cainfo` / `openssl.cafile` con `cacert.pem` + CA raíz del antivirus (o pausa temporal del escudo HTTPS en `composer install`) en [`docs/despliegue.md`](../docs/despliegue.md). | `fix/brechas-ensayo-pc2-luis` (**Resuelta**) |
+| **3** | Al detener `mysqld` durante `migrate`, quedó un `.ibd` huérfano (`Error 1813: Tablespace exists`) bloqueando el reintento. | Documentada en [`docs/recuperacion.md`](../docs/recuperacion.md) la limpieza de carpeta residual en `data/` antes de recrear la BD y ejecutar `migrate --seed`. | `fix/brechas-ensayo-pc2-luis` (**Resuelta**) |
+| **4** | `scripts/validar-trazabilidad.php` emitía `Deprecated: fgetcsv() $escape` en PHP 8.4/8.5. | Pasado el parámetro explícito `$escape` (`'\\'`) en `fgetcsv()` ([`validar-trazabilidad.php`](../scripts/validar-trazabilidad.php)) y `fputcsv()` ([`medir-latencia.php`](../scripts/medir-latencia.php)). | `fix/brechas-ensayo-pc2-luis` (**Resuelta**) |
+| **5** | En el segundo PC (`APP_DEBUG=true`, Avast activo), la búsqueda HTTP marcó `p95 = 252,76 ms` por primera petición en frío (`10.662 ms`). | Repetida medición HTTP oficial (`2026-12-13`, `APP_DEBUG=false` + `php artisan optimize`, `MySQL 8.4.3`): `busqueda p95 = 86,71 ms` ($\le 150\text{ ms}$), `estado_caja p95 = 35,49 ms` y `dashboard p95 = 86,70 ms` ([`reporte-calidad-latencia.md`](reporte-calidad-latencia.md)). | `fix/brechas-ensayo-pc2-luis` (**Verificada**) |

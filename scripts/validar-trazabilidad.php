@@ -34,7 +34,7 @@ if (!$fp) {
     exit(1);
 }
 
-$headers = fgetcsv($fp);
+$headers = fgetcsv($fp, 0, ',', '"', '\\');
 if (!$headers) {
     fwrite(STDERR, "Error: Archivo CSV vacío\n");
     exit(1);
@@ -62,7 +62,7 @@ $testsVerificados = 0;
 $errores = [];
 $sinTest = 0;
 
-while (($row = fgetcsv($fp)) !== false) {
+while (($row = fgetcsv($fp, 0, ',', '"', '\\')) !== false) {
     $filaNum++;
     if (empty(array_filter($row))) continue; // saltar filas vacías
     $totalFilas++;

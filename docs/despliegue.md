@@ -11,6 +11,10 @@
 * **Secretos sensibles:** `APP_KEY` (generada con `php artisan key:generate`) y `DB_PASSWORD` se inyectan exclusivamente en `.env` o en las variables del entorno anfitrión.
 * **Modo seguro para demostración:** [`gestisoft-app/.env.example`](../gestisoft-app/.env.example) ya predefine `APP_DEBUG=false` para evitar divulgar trazas internas o variables de configuración; utilizar `true` solo durante depuración local controlada.
 
+### 1.1 Requisitos Específicos en Windows y Solución de Problemas Comunes
+* **PHP `^8.4` en Windows (XAMPP / equipos con PHP 8.2 o 8.3):** Los instaladores clásicos de XAMPP suelen incluir PHP 8.2 y algunos equipos mantienen PHP 8.3, lo cual bloquea `composer install` al exigir [`composer.json`](../gestisoft-app/composer.json) `"php": "^8.4"`. Descargar **PHP 8.4 NTS portable** desde `https://windows.php.net/download/`, agregarlo al `PATH` del sistema (o invocar su binario completo) y habilitar en `php.ini` las 8 extensiones mínimas requeridas: `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `intl`, `zip`, `fileinfo` y `curl`.
+* **Antivirus con inspección HTTPS (ej. Avast) y `curl error 60`:** Si un antivirus local intercepta certificados TLS durante `composer install`, Composer falla con `curl error 60` e intenta un *fallback* a `git clone` que en Windows puede abortar por rutas reservadas (`invalid path tests/fixtures/env/nul.env`). Solución: descargar `cacert.pem`, anexarle el certificado raíz del antivirus, configurar `curl.cainfo` y `openssl.cafile` en `php.ini` apuntando a ese archivo, o pausar temporalmente el escudo HTTPS del antivirus solo durante `composer install`.
+
 ---
 
 ## 2. Procedimiento Reproducible desde Cero

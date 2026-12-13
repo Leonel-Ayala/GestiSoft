@@ -1,0 +1,22 @@
+========================================================================
+  GESTISOFT — INFORME DE MEDICIÓN DE LATENCIA (ATRIBUTOS DE CALIDAD)
+========================================================================
+Fecha: 2026-12-13 11:33:06
+Muestras por operación (n): 30
+Método de percentil: Nearest-Rank Method (ceil(p/100 * n))
+Entorno de ejecución:
+  - PHP: 8.5.12 (Windows WINNT)
+  - Modo: HTTP Remoto (http://127.0.0.1:8000)
+  - CPU / Núcleos: 12 hilos
+  - Archivo CSV crudo: producto/semana-16/mediciones/latencias-20261213-1133.csv
+
+TABLA DE RESULTADOS Y CUMPLIMIENTO DE UMBRALES (C12):
+Operación      |    n | Mín (ms) | Prom(ms) |  p90(ms) |  p95(ms) | Máx(ms) | Umbral p95 | Cumplimiento
+----------------------------------------------------------------------------------------------------
+busqueda        |   30 |    16.44 |    30.95 |    34.68 |    86.71 |    89.29 |   150.00 ms | CUMPLE
+estado_caja     |   30 |    15.75 |    22.73 |    33.50 |    35.49 |    38.12 |   300.00 ms | CUMPLE
+dashboard       |   30 |    49.61 |    62.04 |    75.08 |    86.70 |   108.92 |   300.00 ms | CUMPLE
+
+NOTAS Y LIMITACIONES:
+1. Medición de banco de pruebas local ejecutada sin concurrencia distribuida ni latencia de red WAN.
+2. Los percentiles p90 y p95 reflejan la respuesta interna del servidor garantizando el cumplimiento de los RNF en mostrador.
