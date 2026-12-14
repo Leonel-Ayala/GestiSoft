@@ -2,7 +2,7 @@
 
 * **Rol / Cargo:** Full Stack / Base de Datos & Release Lead
 * **Equipo / Producto:** GestiSoft
-* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0-rc1`)
+* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0`)
 
 ## Registro de Aprendizaje y Contribución
 
@@ -13,7 +13,7 @@
 | **¿Qué evidencia obtuve o analicé?** | Verifiqué la ejecución limpia `php artisan migrate --seed` y `composer validate --strict` con `php: ^8.4` sincronizado en `composer.lock`, `.env.example` endurecido (`APP_DEBUG=false`, `APP_LOCALE=es`), el invariante global `Product.stock == SUM(MovimientoStock.diferencia)` con `0` desfases, las pruebas en MySQL real (`MysqlReferentialIntegrityTest.php`, 2 passed), los `107` tests verdes (`640` aserciones) y el ensayo real de falla (`SQLSTATE[HY000] [2002]`) + respaldo/restauración `mysqldump --result-file` (`246.607` bytes, `16` tablas restauradas con `0` errores contables). |
 | **¿Qué revisión hice al trabajo de otra persona?** | Revisé la auditoría de exposición en API efectuada por Alan Troncoso (`DEF-21` en `CajaController` y `POSController`), validando que ni `/caja/estado` ni `/pos/boleta/{id}` filtren montos acumulados al cajero mientras el turno sigue abierto, y revisé `Dashboard.jsx` y `BoletaTermicaModal.jsx` junto a Luis Barrios. |
 | **¿Qué aprendí o corregí?** | Comprobé dos lecciones críticas de operación en producción/Windows: (1) redirigir `mysqldump > archivo.sql` en PowerShell genera archivos UTF-16LE corruptos al restaurar en MySQL, debiendo exigirse `--result-file` UTF-8 en [`docs/recuperacion.md`](../../docs/recuperacion.md); (2) al agregar una nueva migración (`retiros_caja` / `lock_version`), un rollback de código a `v0.2.0-rc3` no equivale a rollback de esquema y requiere respaldo previo. |
-| **¿Cuál es mi próxima acción?** | Acompañar la prueba cruzada independiente (`TRF-01` a `TRF-05`) en Semana 17 para validar que un tercero ejecute `despliegue.md`, `/up` y `recuperacion.md` sin apoyo oral antes de emitir el tag final `v1.0.0`. |
+| **¿Cuál es mi próxima acción?** | Defender en Semana 18 la arquitectura, recuperación (`Error 1813` y ensayos multi-PC) y emisión final del tag y Release oficial `v1.0.0` tras completar `TRF-01`–`TRF-05` con Franco Javier Cheuquen Briones (`2026-12-13`). |
 
 ## Trazabilidad
 * **Ramas y Entregas:** `feat/PBI-05-Dashboard-estadistico` (`24006b5`), `feat/PBI-03-Retiros-parciales-y-estabilizacion-inc3` (`27430b4`), `feat/PBI-02-Boleta-termica-POS` (`345fd94`).

@@ -1,6 +1,6 @@
 # Arquitectura Vigente del Sistema (`docs/arquitectura.md`)
 
-**Producto:** GestiSoft (`v1.0.0-rc1`)  
+**Producto:** GestiSoft (`v1.0.0`)  
 **Pila Tecnológica:** Laravel 13 (PHP 8.4/8.5), Inertia.js, React 18, Tailwind CSS, Chart.js 4, Vite 8, MySQL 8 / MariaDB (SQLite `:memory:` en pruebas rápidas CI + job `mysql-staging` sobre `mysql:8.0`).
 
 ---

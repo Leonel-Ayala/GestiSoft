@@ -58,6 +58,8 @@ class AccessibilityContractTest extends TestCase
         $this->assertStringContainsString('htmlFor="caja-filtro-estado"', $cajas);
         $this->assertStringContainsString('htmlFor="caja-filtro-cajero"', $cajas);
         $this->assertStringContainsString('role="dialog"', $boletaModal);
+        $this->assertStringContainsString('items-start justify-center', $boletaModal);
+        $this->assertStringContainsString('h-fit', $boletaModal);
     }
 
     public function test_env_example_y_composer_mantienen_configuracion_segura_y_php_84(): void

@@ -2,7 +2,7 @@
 
 * **Rol / Cargo:** Frontend Lead / UI-UX y Diseño de Visualización
 * **Equipo / Producto:** GestiSoft
-* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0-rc1`)
+* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0`)
 
 ## Registro de Aprendizaje y Contribución
 
@@ -13,7 +13,7 @@
 | **¿Qué evidencia obtuve o analicé?** | Verifiqué la compilación limpia de producción (`npm run build` sobre `1005` módulos, `0` errores) corrigiendo `DEF-22` (registro de `BarController`, `LineController` y `DoughnutController`), ajusté contraste WCAG AA y etiquetas `<label htmlFor>` logrando **100/100** en Lighthouse 13.8.0 en `/login`, `/pos`, `/cajas` y `/dashboard` (`accesibilidad-20261212-resumen.txt`), más `0` códigos académicos visibles en toda la interfaz React. |
 | **¿Qué revisión hice al trabajo de otra persona?** | Revisé el payload estructurado de boleta generado por Leonel Ayala en `POSController@formatBoleta` y `CajaController@transacciones`, comprobando que incluya `folio`, `codigo_verificacion`, `sku` (incluso de productos eliminados con `SoftDeletes`) y desglose exacto Neto/IVA para renderizar consistentemente tickets históricos y recién emitidos. |
 | **¿Qué aprendí o corregí?** | Confirmé durante las pruebas de usabilidad que permitir retiros parciales en el POS sin diferenciar visualmente la autorización del Administrador genera riesgo de fraude percibido, y que obligar al dueño a abandonar el POS del cajero rompe la fluidez de mostrador; la interfaz dual (`F7` directo para Admin y campos de autorización inline para Cajero) resuelve ambos problemas. |
-| **¿Cuál es mi próxima acción?** | Acompañar la prueba cruzada de usuario (`TRF-03` y `TRF-04`) con el revisor externo en Semana 17 y ajustar cualquier etiqueta o paso de [`docs/manual-usuario.md`](../../docs/manual-usuario.md) que genere dudas sin intervención oral. |
+| **¿Cuál es mi próxima acción?** | Corregido el recorte visual de vista previa detectado en `TRF-04` (`DEF-23` en `BoletaTermicaModal.jsx`), defender en Semana 18 el POS por teclado, boleta térmica `58/80 mm`, Dashboard `PBI-05` y accesibilidad `100/100`. |
 
 ## Trazabilidad
 * **Frontend Final:** [`Dashboard.jsx`](../../gestisoft-app/resources/js/Pages/Dashboard.jsx), [`BoletaTermicaModal.jsx`](../../gestisoft-app/resources/js/Components/BoletaTermicaModal.jsx), [`POS/Index.jsx`](../../gestisoft-app/resources/js/Pages/POS/Index.jsx), [`Caja/Index.jsx`](../../gestisoft-app/resources/js/Pages/Caja/Index.jsx).

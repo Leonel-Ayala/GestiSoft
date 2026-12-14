@@ -2,7 +2,7 @@
 
 * **Rol / Cargo:** Scrum Master / QA, Seguridad y Automatización Lead
 * **Equipo / Producto:** GestiSoft
-* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0-rc1`)
+* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0`)
 
 ## Registro de Aprendizaje y Contribución
 
@@ -13,7 +13,7 @@
 | **¿Qué evidencia obtuve o analicé?** | Analicé los resultados reproducibles de [`medir-latencia.php`](../../scripts/medir-latencia.php) vía HTTP/cURL real sobre `127.0.0.1:8000` (`n=30`: búsqueda `p95=56.23 ms`, estado caja `p95=53.07 ms`, checkout `p95=84.80 ms`, dashboard `p95=155.96 ms`, todos `CUMPLE`), contrastados contra Kernel (`n=50`). Validé además `24/24` regresión (`92` aserciones), `107/107` suite completa (`640` aserciones), `100/100` Lighthouse WCAG AA en las 4 rutas críticas, `0` errores en `validar-trazabilidad.php` (`58` filas) y `0` códigos académicos visibles en React. |
 | **¿Qué revisión hice al trabajo de otra persona?** | Revisé el endpoint `POSController@boleta` y la función `CajaController@retirar` implementados por Leonel Ayala, verificando que un cajero no pueda enumerar boletas anteriores de su turno para reconstruir el saldo esperado (`BoletaTermicaTest::test_cajero_no_puede_enumerar_boletas_anteriores_para_evitar_fuga_de_arqueo_ciego`) y que el *Manager Override* bloquee credenciales de administradores de otro negocio. |
 | **¿Qué aprendí o corregí?** | En PHP `8.5.12`, la recolección diferida de cookie jars en `cURL` provocó falsos `HTTP 419` en los primeros ensayos del benchmark HTTP; corregirlo con manejo en memoria de cabeceras `Set-Cookie` y validación estricta de códigos `200`/`302` evitó reportar latencias falsas sobre redirecciones no autenticadas. |
-| **¿Cuál es mi próxima acción?** | Supervisar la ejecución externa de `TRF-02` y el ensayo de `lista-transferencia.md` en Semana 17 y revisar la rúbrica oficial docente de Semana 15 apenas sea publicada antes de emitir el tag `v1.0.0`. |
+| **¿Cuál es mi próxima acción?** | Defender en Semana 18 las evidencias de transferencia externa (`TRF-02`: `24/24` regresión, `107/107` suite completa / `642` aserciones, `58/58` trazabilidad) y el release oficial `v1.0.0`. |
 
 ## Trazabilidad
 * **CI y Pruebas:** [`.github/workflows/tests.yml`](../../.github/workflows/tests.yml), [`RetiroCajaAndLockTest.php`](../../gestisoft-app/tests/Feature/RetiroCajaAndLockTest.php), [`BoletaTermicaTest.php`](../../gestisoft-app/tests/Feature/BoletaTermicaTest.php), [`MysqlReferentialIntegrityTest.php`](../../gestisoft-app/tests/Feature/MysqlReferentialIntegrityTest.php).

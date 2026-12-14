@@ -1,4 +1,4 @@
-# Runbook Operativo — GestiSoft (`v1.0.0-rc1`)
+# Runbook Operativo — GestiSoft (`v1.0.0`)
 
 Guía para detectar fallas, interpretar señales observables, revisar logs y mantener operativo el servicio en el entorno de demostración o transferencia.
 
