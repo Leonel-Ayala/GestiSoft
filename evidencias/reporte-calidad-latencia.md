@@ -1,6 +1,6 @@
 # Reporte Consolidado de Calidad, Seguridad y Latencia (`evidencias/reporte-calidad-latencia.md`)
 
-**Versión Evaluada:** `v1.0.0-rc1`  
+**Versión Evaluada:** `v1.0.0` *(evaluada desde `v1.0.0-rc1` + cierre de transferencia externa `2026-12-13` y `DEF-23`)*  
 **Fecha de Medición:** 2026-12-08 (latencias HTTP/Kernel) · 2026-12-12 (auditoría Lighthouse WCAG 2.1 AA y ensayo segundo PC) · 2026-12-13 (re-verificación HTTP post-PR #25 con `APP_DEBUG=false` + `php artisan optimize`)  
 **Entorno de Ejecución:** Windows 11 · PHP `8.5.12` (12 hilos) · Node `24.20.0` / Vite `8.2.2` · Microsoft Edge headless (Lighthouse `13.8.0`) · MySQL local y CI GitHub Actions (`sqlite` + `mysql:8.0` en `mysql-staging`).
 
@@ -11,7 +11,7 @@
 | Tipo de Prueba | Comando Ejecutado | Resultado Observado | Alcance |
 | :--- | :--- | :---: | :--- |
 | **Regresión Incremento 1 y 2** | `php artisan test --group=regresion` | **24 passed (92 assertions)** | Aislamiento Multi-Tenant, RBAC (`HTTP 403`), Kardex inmutable (`SoftDeletes`), recálculo de precios POS en servidor (`ADR-03`). |
-| **Suite Completa (Integración + Seguridad + PBI-05 + Retiros + Boleta + Accesibilidad)** | `php artisan test` | **107 passed (640 assertions)** | Incluye los 24 de regresión + `TurnoCajaTest`, `CajaTurnoSecurityTest` (`DEF-21`), `RetiroCajaAndLockTest` (10 tests: *Manager Override* Admin, turno abierto y `lock_version`), `BoletaTermicaTest` (5 tests boleta `58/80 mm` y resguardo `ADR-04`), `MysqlReferentialIntegrityTest` (`DEF-18`), `H03TiemposCajaTest`, `DashboardTest` (9 tests PBI-05 + `/up`), `SeederReproducibilityTest` (`DEF-20`) y `AccessibilityContractTest` (3 tests WCAG/contratos). |
+| **Suite Completa (Integración + Seguridad + PBI-05 + Retiros + Boleta + Accesibilidad)** | `php artisan test` | **107 passed (642 assertions)** | Incluye los 24 de regresión + `TurnoCajaTest`, `CajaTurnoSecurityTest` (`DEF-21`), `RetiroCajaAndLockTest` (10 tests: *Manager Override* Admin, turno abierto y `lock_version`), `BoletaTermicaTest` (5 tests boleta `58/80 mm` y resguardo `ADR-04`), `MysqlReferentialIntegrityTest` (`DEF-18`), `H03TiemposCajaTest`, `DashboardTest` (9 tests PBI-05 + `/up`), `SeederReproducibilityTest` (`DEF-20`) y `AccessibilityContractTest` (3 tests WCAG/contratos incl. `DEF-23`). |
 | **Integridad Referencial en MySQL 8 Real (`DEF-18`)** | `php vendor/phpunit/phpunit/phpunit tests/Feature/MysqlReferentialIntegrityTest.php` *(con `DB_CONNECTION=mysql`)* | **2 passed (8 assertions)** | Comprueba en motor InnoDB real la preservación de `SoftDeletes` y el bloqueo físico (`QueryException` / FK `restrictOnDelete`) al intentar borrar `products` con Kardex; automatizado además en CI (`mysql-staging`). |
 | **Compilación Frontend (Producción)** | `npm run build` | **Exitoso (0 errores)** | Empaquetado Vite 8 (`1005` módulos, incluyendo `POS`, `BoletaTermicaModal`, `Caja` y `Dashboard` + controladores `Chart.js` registrados) sin errores en `public/build/`. |
 | **Trazabilidad Bidireccional** | `php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv` | **ÉXITO (0 errores)** | **58 filas analizadas**, referencias a métodos en `tests/` verificadas físicamente (`FILA-39` declarada honestamente `Pendiente` / protocolo en terreno). |

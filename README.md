@@ -4,20 +4,20 @@ GestiSoft es una plataforma SaaS (*Software as a Service*) multi-inquilino (*mul
 
 ---
 
-## Versión Candidata Oficial de Liberación (Semanas 16–17)
+## Versión Oficial Liberada (`v1.0.0` — Decisión `GO`)
 
-* **Etiqueta Candidata (RC):** `v1.0.0-rc1` (sucesora de [`v0.2.0-rc3`](https://github.com/Leonel-Ayala/GestiSoft/releases/tag/v0.2.0-rc3))
+* **Etiqueta Oficial (Release):** `v1.0.0` (sucesora de `v1.0.0-rc1` y [`v0.2.0-rc3`](https://github.com/Leonel-Ayala/GestiSoft/releases/tag/v0.2.0-rc3))
 * **Notas de Versión:** [`NOTAS-VERSION.md`](NOTAS-VERSION.md)
 * **Paquete de Liberación, Operación y Transferencia:**
-  * [`docs/guia-semana16.md`](docs/guia-semana16.md) — Guía completa de liberación y transferencia (Semanas 16–17)
+  * [`docs/guia-semana16.md`](docs/guia-semana16.md) — Guía completa de liberación y transferencia (`GO` `v1.0.0`)
   * [`docs/despliegue.md`](docs/despliegue.md) — Despliegue reproducible desde cero
   * [`docs/manual-usuario.md`](docs/manual-usuario.md) — Manual de usuario (POS, Caja, Inventario, Usuarios y Dashboard)
   * [`docs/manual-operacion.md`](docs/manual-operacion.md) y [`docs/recuperacion.md`](docs/recuperacion.md) — Salud (`/up`), logs, respaldo y recuperación
   * [`docs/arquitectura.md`](docs/arquitectura.md) — Arquitectura vigente, invariantes y ADRs `01`–`07`
   * [`evidencias/reporte-calidad-latencia.md`](evidencias/reporte-calidad-latencia.md) — Pruebas automatizadas y mediciones de latencia
-  * [`evidencias/lista-transferencia.md`](evidencias/lista-transferencia.md) — Lista de verificación de transferencia externa (`TRF-01`–`TRF-05`)
+  * [`evidencias/lista-transferencia.md`](evidencias/lista-transferencia.md) — Acta ejecutada de transferencia externa (`TRF-01`–`TRF-05`, `2026-12-13`)
   * [`USO-IA.md`](USO-IA.md) — Declaración de uso y verificación humana de IA
-* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests), suite completa (`107` tests / `640` aserciones) y job `mysql-staging` sobre `mysql:8.0`.
+* **Pipeline de Integración Continua (CI):** Ejecutado en GitHub Actions (`.github/workflows/tests.yml`) con suite de regresión (`24` tests), suite completa (`107` tests / `642` aserciones) y job `mysql-staging` sobre `mysql:8.0`.
 
 ---
 
@@ -57,7 +57,7 @@ GestiSoft/
 ├── riesgos/            # Matriz y registro formal de riesgos del proyecto (RSK-01 a RSK-20)
 ├── scripts/            # Scripts reproducibles (latencias, KLM y validación de trazabilidad)
 ├── USO-IA.md         # Declaración de uso y verificación de IA
-└── NOTAS-VERSION.md    # Notas de versión de v1.0.0-rc1
+└── NOTAS-VERSION.md    # Notas de versión de v1.0.0
 ```
 
 ---
@@ -66,11 +66,11 @@ GestiSoft/
 
 *(Para instrucciones detalladas de entorno limpio y verificación paso a paso, consultar [`docs/despliegue.md`](docs/despliegue.md)).*
 
-1. **Clonar el repositorio y ubicarse en la versión candidata:**
+1. **Clonar el repositorio y ubicarse en la versión liberada:**
    ```bash
    git clone https://github.com/Leonel-Ayala/GestiSoft.git
    cd GestiSoft
-   git checkout v1.0.0-rc1
+   git checkout v1.0.0
    cd gestisoft-app
    ```
 
@@ -97,7 +97,7 @@ GestiSoft/
    ```bash
    # En gestisoft-app/
    php artisan test --group=regresion   # 24 passed (92 assertions)
-   php artisan test                     # 107 passed (640 assertions)
+   php artisan test                     # 107 passed (642 assertions)
 
    # Desde la raíz GestiSoft/
    php scripts/validar-trazabilidad.php producto/semana-16/trazabilidad.csv

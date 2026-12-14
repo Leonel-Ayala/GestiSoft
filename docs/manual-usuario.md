@@ -1,6 +1,6 @@
-# Manual de Usuario — GestiSoft (`v1.0.0-rc1`)
+# Manual de Usuario — GestiSoft (`v1.0.0`)
 
-Guía práctica para **Administradores (Dueños de Local)** y **Cajeros de Mostrador**. Todas las pantallas descritas corresponden exactamente a la versión `v1.0.0-rc1`.
+Guía práctica para **Administradores (Dueños de Local)** y **Cajeros de Mostrador**. Todas las pantallas descritas corresponden exactamente a la versión `v1.0.0`.
 
 ---
 

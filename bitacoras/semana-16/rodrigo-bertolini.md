@@ -2,7 +2,7 @@
 
 * **Rol / Cargo:** Product Owner (PO) / Auditoría de Negocio y Continuidad
 * **Equipo / Producto:** GestiSoft
-* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0-rc1`)
+* **Periodo registrado:** Semanas 16 y 17 (Liberación y Transferencia del Producto — `v1.0.0`)
 
 ## Registro de Aprendizaje y Contribución
 
@@ -13,7 +13,7 @@
 | **¿Qué evidencia obtuve o analicé?** | Contrasté la matriz de riesgos [`registro-riesgos-v1.md`](../../riesgos/registro-riesgos-v1.md) (`RSK-01` a `RSK-20`) y el cumplimiento de todos los compromisos declarados en el balance de la 3.ª defensa: `107` pruebas en verde (`640` aserciones), `24` de regresión, `mysql-staging` operativo, `100/100` en Lighthouse WCAG AA, protocolo de piloto en terreno (`H-01`/`H-03`) listo y paquete documental completo en español con `0` enlaces rotos. |
 | **¿Qué revisión hice al trabajo de otra persona?** | Auditando las notas de versión y el manual de usuario junto a Leonel Ayala y Luis Barrios, detecté que [`docs/recuperacion.md`](../../docs/recuperacion.md) afirmaba incorrectamente que no existían migraciones nuevas respecto a `v0.2.0-rc3`, solicitando su corrección para reflejar la migración de `retiros_caja` y `lock_version` y mantener coherencia total entre código y documentación. |
 | **¿Qué aprendí o corregí?** | Comprendí que liberar un producto no termina cuando "funciona en la máquina del equipo": requiere honestidad explícita frente a lo aún pendiente (rúbrica S15 por recibir, ejecución externa `TRF-01..05` en Semana 17 y piloto presencial `H-01`/`H-03`), pruebas reproducibles de recuperación ante fallos y documentación comprensible por terceros sin apoyo verbal. |
-| **¿Cuál es mi próxima acción?** | Coordinar al equipo par/evaluador externo en Semana 17 para completar el acta [`evidencias/lista-transferencia.md`](../../evidencias/lista-transferencia.md), incorporar cualquier observación oficial de Semana 15 y emitir el veredicto final `GO` (`v1.0.0`) previo a la Defensa Final en Semana 18. |
+| **¿Cuál es mi próxima acción?** | Presentar en la Defensa Final de Semana 18 el cierre de alcance `v1.0.0` (`GO`), el acta verificada de transferencia externa [`evidencias/lista-transferencia.md`](../../evidencias/lista-transferencia.md) y la transparencia respecto al piloto presencial `H-01`/`H-03`. |
 
 ## Trazabilidad
 * **Backlog, Notas y Alcance:** [`PBI-02.md`](../../producto/backlog/PBI-02.md), [`PBI-03.md`](../../producto/backlog/PBI-03.md), [`PBI-05.md`](../../producto/backlog/PBI-05.md), [`NOTAS-VERSION.md`](../../NOTAS-VERSION.md).

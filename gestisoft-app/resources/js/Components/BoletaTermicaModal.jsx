@@ -193,10 +193,10 @@ export default function BoletaTermicaModal({
                 </div>
 
                 {/* Contenedor de papel térmico centrado */}
-                <div className="p-5 overflow-y-auto flex justify-center bg-slate-100/90 print:p-0 print:bg-white print:overflow-visible">
+                <div className="flex-1 min-h-0 p-5 overflow-y-auto flex items-start justify-center bg-slate-100/90 print:p-0 print:bg-white print:overflow-visible">
                     <div
                         id="documento-boleta-termica"
-                        className={`bg-white text-slate-950 font-mono shadow-md border border-slate-200 px-4 py-5 transition-all ${
+                        className={`bg-white text-slate-950 font-mono shadow-md border border-slate-200 px-4 py-5 h-fit shrink-0 transition-all ${
                             esCompacto58
                                 ? 'w-[240px] text-[11px] leading-snug'
                                 : 'w-[320px] text-xs leading-relaxed'
