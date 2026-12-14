@@ -21,7 +21,7 @@ Antes de entregar el paquete al revisor independiente, el equipo verificó en li
 
 Para verificar despliegue limpio en un computador distinto al entorno principal de desarrollo, un integrante del equipo ejecutó `git clone` desde cero sobre una carpeta vacía en Windows 11 Pro:
 * **Entorno del ensayo:** Windows 11 Pro · PHP `8.4.28` NTS (portable) · Composer `2.8.2` · Node `24.22.0` / npm `11.19.1` · MariaDB `10.4.32` (XAMPP) · Antivirus Avast con inspección HTTPS activa.
-* **Importante:** Este ensayo valida reproducibilidad multi-entorno por un miembro del equipo autor, pero **no reemplaza la transferencia independiente por terceros (`TRF-01`–`TRF-05`)**, cuyas secciones 1 y 2 permanecen pendientes de un revisor externo.
+* **Importante:** Este ensayo valida reproducibilidad multi-entorno por un miembro del equipo autor, pero **no reemplaza la transferencia independiente por terceros (`TRF-01`–`TRF-05`)**, ejecutada posteriormente por un revisor externo independiente en las Secciones 1 y 2.
 
 | Verificación Ejecutada | Comando / Acción | Resultado Observado |
 | :--- | :--- | :--- |

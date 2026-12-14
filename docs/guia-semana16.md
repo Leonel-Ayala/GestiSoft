@@ -29,7 +29,7 @@
 
 | ID | Observación / Compromiso Verificable | Severidad | Decisión / Acción | Evidencia |
 | :---: | :--- | :---: | :--- | :--- |
-| **OBS-S15-PEND** | Retroalimentación oficial docente de Semana 15 aún no emitida (`[COMPLETAR: fecha y medio de consulta enviada a docentes]`). | Informativa | Registrar cada observación apenas se publique la rúbrica S15 y vincular a PR o decisión antes de emitir `v1.0.0`. | Pendiente recepción rúbrica S15 |
+| **OBS-S15-PEND** | Retroalimentación oficial docente de Semana 15 no emitida previo al cierre. | Informativa | Rúbrica oficial S15 no emitida por docentes previo al cierre; auditoría interna cerrada (`AUD-INT-01..02` / `PROM-DEF3-01..04`) y eventuales observaciones docentes se atenderán en `v1.0.1`. | Rúbrica S15 no emitida previo al cierre |
 | **PROM-DEF3-01** | Compromiso Slide 26 Def. 3: completar Dashboard estadístico (`PBI-05`), manteniendo `/dashboard` sin códigos internos `RF` visibles al dueño. | Media / Valor | Implementación completa de `DashboardController.php` + `Dashboard.jsx` con micro-guías en español y `BarController`/`LineController`/`DoughnutController` (`DEF-22`). | `DashboardTest.php` (`9` tests) + `AccessibilityContractTest.php` |
 | **PROM-DEF3-02** | Compromiso Slide 26 + Limitación #1 Def. 3: implementar retiros parciales de efectivo y concurrencia de caja (`DEF-14`). | Alta | Tabla `retiros_caja`, autorización *Manager Override* de Administrador en `F7`/`/cajas`, turno abierto obligatorio (`422`) y `lock_version` (`HTTP 409`). | `RetiroCajaAndLockTest.php` (`10` tests verdes) |
 | **PROM-DEF3-03** | Limitación #2 Def. 3 (`DEF-18`): comprobar integridad referencial `restrictOnDelete()` sobre MySQL 8 real de staging. | Alta | Nuevo job `mysql-staging` (`mysql:8.0`) en `.github/workflows/tests.yml` + prueba física InnoDB. | `MysqlReferentialIntegrityTest.php` (`2` tests verdes) |
@@ -154,7 +154,7 @@
 
 ## 12. CI, Construcción y Control de Cambios
 
-> **Política verificable de revisión por pares ([`acuerdo-equipo.md`](acuerdo-equipo.md) §3):** Todo cambio pasa primero por revisión colectiva previa del equipo antes del merge técnico ejecutado por **Leonel Ayala**, respaldado por los checks automáticos de [GitHub Actions (`tests.yml`)](https://github.com/Leonel-Ayala/GestiSoft/actions/workflows/tests.yml) y formalizado mediante Pull Request aprobado en GitHub para el cierre de endurecimiento (`fix/hardening-defensa4-accesibilidad-composer` → `main`).
+> **Política verificable de revisión por pares ([`acuerdo-equipo.md`](acuerdo-equipo.md) §3):** Todo cambio pasa primero por revisión colectiva previa del equipo antes del merge técnico ejecutado por **Leonel Ayala**, respaldado por los checks automáticos de [GitHub Actions (`tests.yml`)](https://github.com/Leonel-Ayala/GestiSoft/actions/workflows/tests.yml) y formalizado mediante Pull Requests integrados con CI verde en GitHub (`PR #25`, `PR #26`, `PR #27` y cierre documental en `main`).
 
 | Control | Cuándo | Criterio Esperado | Evidencia |
 | :--- | :--- | :--- | :--- |
@@ -320,7 +320,7 @@ Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bit
 | Integrante | Aporte Significativo / Revisión | Efecto | Evidencia | Aprendizaje |
 | :--- | :--- | :--- | :--- | :--- |
 | **Leonel Ayala** | Backend `DashboardController`, corrección `DEF-20`, seeder multi-mes, `despliegue.md`, `recuperacion.md`. | Analítica portable SQLite/MySQL y despliegue limpio reproducible con Kardex íntegro. | `DashboardController.php`, `DemoVentasHistoricasSeeder.php`, `SeederReproducibilityTest.php` | Diferencias de portabilidad SQL, invariantes en seeders y límites de rollback. |
-| **Alan Troncoso** | Auditoría `DEF-21`, `DashboardTest`, `RetiroCajaAndLockTest`, `BoletaTermicaTest`, `MysqlReferentialIntegrityTest`, `AccessibilityContractTest`, benchmarks HTTP/Kernel/Lighthouse y trazabilidad S16. | Endurecimiento del arqueo ciego, `107/107` tests verdes (`640` aserciones), CI `mysql-staging`, Lighthouse `100/100` y `0` brechas de trazabilidad. | `DashboardTest.php`, `RetiroCajaAndLockTest.php`, `AccessibilityContractTest.php`, `trazabilidad.csv` | Criterios objetivos Go/No-Go y validación de seguridad/accesibilidad más allá de la UI. |
+| **Alan Troncoso** | Auditoría `DEF-21`, `DashboardTest`, `RetiroCajaAndLockTest`, `BoletaTermicaTest`, `MysqlReferentialIntegrityTest`, `AccessibilityContractTest`, benchmarks HTTP/Kernel/Lighthouse y trazabilidad S16. | Endurecimiento del arqueo ciego, `107/107` tests verdes (`642` aserciones), CI `mysql-staging`, Lighthouse `100/100` y `0` brechas de trazabilidad. | `DashboardTest.php`, `RetiroCajaAndLockTest.php`, `AccessibilityContractTest.php`, `trazabilidad.csv` | Criterios objetivos Go/No-Go y validación de seguridad/accesibilidad más allá de la UI. |
 | **Luis Barrios** | Diseño e implementación de `Dashboard.jsx` con `Chart.js`, visualizaciones comprensibles y `manual-usuario.md`. | Conversión de métricas complejas (ABC, media móvil, combos) en decisiones claras para PYMEs. | `Dashboard.jsx`, `manual-usuario.md` | Diseño centrado en el dueño de negocio y consistencia de accesibilidad/estado vacío. |
 | **Rodrigo Bertolini** | Definición funcional `PBI-05` (`HU-06`), reglas comerciales (ABC 15d, combos), `NOTAS-VERSION.md` y plan `TRF`. | Alineación entre valor comercial retail, exclusiones explícitas y transferencia verificable. | `PBI-05.md`, `NOTAS-VERSION.md`, `lista-transferencia.md` | Priorización realista de cierre y protección de alcance frente a funcionalidades accesorias. |
 
@@ -332,7 +332,7 @@ Bitácoras individuales verificables de las Semanas 16–17 disponibles en [`bit
 | :--- | :--- | :--- | :--- | :--- |
 | **Inicio S17** | Ensayo multi-PC (`2026-12-12`), re-medición HTTP (`2026-12-13`) y cierre brechas Windows. | CI verde (`107/107` + `mysql-staging`) y regresión `24/24`. | Leonel Ayala & Luis Barrios | PR `#26` (`78fbdc3`) |
 | **Transferencia** | Ejecución cruzada `TRF-01`–`TRF-05` por tercero externo sin ayuda oral. | Completa 5 tareas y registra observaciones. | Franco Javier Cheuquen Briones (Receptor) | `evidencias/lista-transferencia.md` |
-| **Post-TRF** | Corrección integral de brechas detectadas (`DEF-23` Boleta Modal y manuales PowerShell 5.1). | Incidencias cerradas y re-testeadas (`642` aserciones). | Equipo completo | `release/v1.0.0` |
+| **Post-TRF** | Corrección integral de brechas detectadas (`DEF-23` Boleta Modal y manuales PowerShell 5.1). | Incidencias cerradas y re-testeadas (`642` aserciones). | Equipo completo | `PR #27 (v1.0.0)` |
 | **Cierre (`GO`)** | Aprobación `GATE-06`, emisión de tag final `v1.0.0` y notas de versión liberada. | `6/6` Gates en verde. | Rodrigo Bertolini & Leonel Ayala | Tag `v1.0.0` + Anexo D |
 | **Cierre S17** | Ensayo general cronometrado de demostración en vivo (Semana 18). | Todos defienden arquitectura, riesgos y flujos. | Todo el equipo | Guion Sección 27 |
 

@@ -3,7 +3,7 @@
 
 * **Asignatura:** Taller de Desarrollo de Software (INF524) – Facultad de Ingeniería UCM
 * **Docentes Evaluadores:** Héctor Tejo Uval y Jerman Espíndola Sandoval
-* **Presentación Oficial (PPTX):** [`Presentacion-Defensa4-GestiSoft.pptx`](Presentacion-Defensa4-GestiSoft.pptx) (`26` diapositivas: portada, `24` láminas de contenido/separadores + contraportada, con notas del orador)
+* **Presentación Oficial:** Diapositivas de defensa elaboradas a partir de esta guía (`25` láminas de contenido mapeadas a `C1`–`C20`)
 * **Rúbrica Oficial de Referencia:** `docs/referencias/Semana 16 - INF524 - Rúbrica Cuarta Demostración y Defensa.docx` (`140 puntos = 7.0`: **80% Grupal = 112 pts / 16 criterios** + **20% Individual = 28 pts / 4 criterios**)
 * **Equipo Evaluado:** Grupo 6 — **GestiSoft**
 * **Distribución Oficial de Roles para la Presentación:**
@@ -17,7 +17,7 @@
 > **Estado Final de Liberación (`v1.0.0` — Decisión `GO`):**
 > 1. **Rúbrica S15:** No emitida por los docentes para ese incremento (declarado con honestidad en Slide 04, junto al cierre del 100% de los compromisos de la Slide 26).
 > 2. **Transferencia Externa (`TRF-01`–`TRF-05`):** Ejecutada íntegramente el **`2026-12-13`** por **Franco Javier Cheuquen Briones** *(externo al Grupo 6)* en `Windows 11 Home` + `PHP 8.4.28` + `MariaDB 11.4.14`, logrando **`GATE-06` Cumplido**.
-> 3. **Cierre de Brechas Post-Transferencia (`release/v1.0.0`):** Corregido **`DEF-23`** en `BoletaTermicaModal.jsx` + `AccessibilityContractTest` (`642` aserciones) y las 4 aclaraciones de PowerShell 5.1 / Windows en `docs/despliegue.md` y `docs/recuperacion.md`, listos para etiquetar **`v1.0.0`**.
+> 3. **Cierre de Brechas Post-Transferencia (`PR #27` → `v1.0.0`):** Corregido **`DEF-23`** en `BoletaTermicaModal.jsx` + `AccessibilityContractTest` (`642` aserciones) y las 4 aclaraciones de PowerShell 5.1 / Windows en `docs/despliegue.md` y `docs/recuperacion.md`, publicados en el release oficial **`v1.0.0`**.
 
 ---
 
@@ -121,7 +121,7 @@
 ### SLIDE 04: Retroalimentación 3ª Defensa y Compromisos Cumplidos (Slide 26)
 * **Expositor:** Rodrigo Bertolini (Product Owner)
 * **Criterio Rúbrica:** **Criterio 1** (Retroalimentación de tercera defensa).
-* **Documento Fuente Oficial:** [`guia-semana16.md`](guia-semana16.md) Secciones 2 y 8; `docs/referencias/Semana 16 - INF524 - Guía de Trabajo en Equipo - Liberación y Transferencia.docx`.
+* **Documento Fuente Oficial:** [`guia-semana16.md`](guia-semana16.md) Secciones 2 y 8; [`Guía de Trabajo en Equipo - Liberación y Transferencia.docx`](referencias/Gu%C3%ADa%20de%20Trabajo%20en%20Equipo%20-%20Liberaci%C3%B3n%20y%20Transferencia.docx).
 * **Elementos Visuales:** Semáforo verde de cierre de compromisos de la Defensa 3 + nota transparente de estado de rúbrica S15.
 
 #### Tabla Exacta para la Diapositiva:
@@ -132,7 +132,7 @@
 | **Integridad FK en MySQL 8 real** | Limitación #2 Def. 3 (`DEF-18`) | Job `mysql-staging` (`mysql:8.0`) en CI + prueba física InnoDB. | `MysqlReferentialIntegrityTest.php` |
 | **Medición HTTP end-to-end** | Limitación #3 Def. 3 | `scripts/medir-latencia.php` ampliado a HTTP/cURL sobre `127.0.0.1:8000`. | `latencias-20261208-2347-resumen.txt` |
 | **Auditoría `DEF-20` a `DEF-23`** | Auditoría + Lighthouse + `TRF-04` | Sin `WithoutModelEvents`, `403` saldo cajero, controladores `ChartJS` y arreglo vista boleta (`BoletaTermicaModal`). | `Seeder` + `CajaSec` + `AccessibilityContractTest` |
-| **Piloto real `H-01`/`H-03` y Rúbrica S15** | Limitaciones #4–5 / Acta S15 | Protocolo instrumentado listo ([`protocolo-piloto-terreno.md`](../investigacion/protocolo-piloto-terreno.md)); observaciones S15 pendientes de publicación *(actualizar al recibir)*. | Estado honesto (`FILA-39` Pendiente) |
+| **Piloto real `H-01`/`H-03` y Rúbrica S15** | Limitaciones #4–5 / Acta S15 | Protocolo instrumentado listo ([`protocolo-piloto-terreno.md`](../investigacion/protocolo-piloto-terreno.md)); rúbrica S15 no emitida por docentes previo al cierre. | Estado honesto (`FILA-39` Pendiente) |
 
 * **Puntos Clave:** Demostrar responsabilidad total: todo compromiso técnico prometido en la diapositiva 26 de la 3ª defensa fue implementado y probado; y lo que requiere terceros externos (piloto comercial presencial o rúbrica S15 no emitida aún) se declara sin inventar resultados.
 * **Speech (Rodrigo):**

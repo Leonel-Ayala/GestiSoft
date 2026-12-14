@@ -1,6 +1,6 @@
 # Protocolo de Piloto en Terreno con Comercios Reales (`H-01` y `H-03`)
 
-**Producto:** GestiSoft (`v1.0.0-rc1`)  
+**Producto:** GestiSoft (`v1.0.0`)  
 **Objetivo:** Instrumento estructurado para ejecutar la validación empírica pendiente en terreno (`RSK-17`) con dueños y operadores reales de PYMEs minoristas durante Semana 17 o la etapa de transferencia comercial, sin simular ni fabricar métricas humanas.
 
 > **Declaración de honestidad técnica:** Las sesiones observadas con comerciantes reales todavía **no han sido ejecutadas** en terreno. Hasta hoy, `H-01` cuenta con validación de laboratorio mediante *role-playing* ([`investigacion/validacion-h01.md`](validacion-h01.md)) y `H-03` con medición automatizada en servidor más estimación KLM ([`investigacion/ensayos-h03.md`](ensayos-h03.md)). Este protocolo deja el instrumento listo para registrar mediciones reales con cronómetro y rúbrica.
@@ -12,7 +12,7 @@
 ### Procedimiento de Sesión Presencial (15–20 minutos por comercio)
 1. El dueño inicia sesión como Administrador en un comercio demo o piloto y verifica catálogo e inventario (`/inventory`) y Dashboard (`/dashboard`).
 2. Se entrega al operador (cajero) una cuenta `cajero` sin explicarle qué botones están ocultos, y se le pide intentar:
-   * Abrir turno con fondo inicial (`F2`), registrar 3 ventas rápidas (`F4`, `Enter`, `F8`), registrar un retiro parcial (`F7`) y cerrar caja a ciegas (`F9`).
+   * Abrir turno con fondo inicial (`F2`), registrar 3 ventas rápidas (`F4`, `Enter`, `F8`), registrar un retiro parcial (`F7`, verificando que exige credenciales de Administrador mediante *Manager Override*) y cerrar caja a ciegas (`F9`).
    * Intentar acceder manualmente por URL a `/inventory`, `/users`, `/cajas` y `/dashboard`.
 3. El dueño observa el bloqueo (`HTTP 403` / redirección a `/pos`), el ocultamiento del saldo teórico en arqueo ciego y la auditoría posterior en `/cajas` con Acta imprimible.
 
@@ -36,7 +36,7 @@ Medir con cronómetro humano **3 ensayos por tarea** sobre un operador sin exper
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Apertura de turno** | `F2` → ingresar monto → `Enter` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | $\le 60\text{ s}$ | **Pendiente terreno** |
 | **Venta rápida de 3 ítems** | `F4` → SKU/nombre → `F8` → cobro | `[ ]` | `[ ]` | `[ ]` | `[ ]` | $\le 60\text{ s}$ | **Pendiente terreno** |
-| **Retiro parcial de efectivo** | `F7` → monto + motivo → `Enter` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | $\le 60\text{ s}$ | **Pendiente terreno** |
+| **Retiro parcial de efectivo** | `F7` → monto + motivo (+ autorización Admin si es cajero) → `Enter` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | $\le 60\text{ s}$ | **Pendiente terreno** |
 | **Cierre con arqueo ciego** | `F9` → monto contado → `Enter` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | $\le 60\text{ s}$ | **Pendiente terreno** |
 
 ---
