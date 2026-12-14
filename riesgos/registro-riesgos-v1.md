@@ -47,4 +47,4 @@
 
 ## 3. Seguimiento en el Ciclo Ágil
 * Todo riesgo con nivel **Alto** o **Crítico** generó una decisión arquitectónica (**ADR**), un experimento técnico (**SPIKE**) o una prueba automatizada en la suite de pruebas unitarias/funcionales.
-* El riesgo marcado como **Abierto (aceptado para esta entrega)** (RSK-17) corresponde a la validación en uso real con comercios, propuesta como trabajo para el Incremento 3, encontrándose declarado de forma explícita en las limitaciones del proyecto.
+* El riesgo marcado como **Abierto (aceptado para esta entrega)** (RSK-17) corresponde a la validación en uso real con comercios, propuesta como trabajo futuro post-liberación `v1.0.0`, encontrándose declarado de forma explícita en las limitaciones del proyecto.
